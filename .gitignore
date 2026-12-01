@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+CREDENCIALES-PRUEBA.md
+.env*.local
+
+# QR de prueba con la IP local
+qr-mesa-*.png

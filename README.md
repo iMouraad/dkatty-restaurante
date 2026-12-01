@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DKatty Restaurant · Fase 1
 
-## Getting Started
+Carta digital por QR, pedidos a cocina en tiempo real, llamados al mesero y cobro por mesa.
 
-First, run the development server:
+**Stack:** Next.js 16 (TypeScript, Tailwind) + Supabase (PostgreSQL, Auth, Realtime).
 
-```bash
+## Cómo correrlo
+
+```powershell
+cd web
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000. El archivo `.env.local` ya tiene la URL y la clave pública de Supabase.
+Los usuarios de prueba están en `CREDENCIALES-PRUEBA.md` (no se sube a git).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pantallas
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Ruta | Quién | Qué hace |
+|---|---|---|
+| `/` | Cualquiera | Carta con fotos, ingredientes y precios para mirar (sin pedir y sin enlace al personal) |
+| `/login` | Personal | Ingreso del personal. No hay enlace desde la carta: se entra escribiendo la dirección |
+| `/mesa/<codigo>` | Cliente (por QR, sin cuenta) | Ver la carta, pedir, llamar al mesero, pedir la cuenta, ver el estado de sus pedidos |
+| `/mesero` | Mesero / admin | Tablero de mesas por color (las que piden atención tiemblan), avisos con sonido |
+| `/mesero/mesa/<id>` | Mesero / admin | Tomar pedido tocando productos, ver la cuenta, marcar entregado, cobrar y cerrar |
+| `/cocina` | Cocina / admin | Pedidos en columnas: Nuevos → En preparación → A entregar |
+| `/admin` | Admin | Ventas de hoy, carta, mesas y QR, usuarios |
 
-## Learn More
+## Cómo funcionan los QR
 
-To learn more about Next.js, take a look at the following resources:
+Cada mesa tiene un código secreto. El QR solo guarda la dirección `https://<dominio>/mesa/<codigo>`.
+En **Admin → Mesas y QR** se ven, se descargan en PNG o se imprimen todos.
+Antes de imprimir, pon en "Dirección de la app" el dominio final (o la IP de la PC para probar en el wifi local).
+"Nuevo QR" invalida el anterior (por si alguien se lleva la dirección).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fotos de la carta
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+En **Admin → Carta → Editar** se sube la foto de cada plato y se escriben los ingredientes separados por coma.
+La foto se achica en el navegador antes de subirla (máx. 1200 px) y se guarda en Supabase Storage (bucket `carta`).
+Solo el admin puede subir o borrar fotos. Mientras un plato no tenga foto se muestra un dibujo de relleno.
 
-## Deploy on Vercel
+## Base de datos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Las migraciones están en `supabase/migrations/`. Es PostgreSQL estándar: tablas, RLS y funciones.
+Los precios y totales se calculan **en la base de datos**, nunca se confía en lo que manda el celular.
+Para mudarse a otro PostgreSQL solo habría que reemplazar el login (Supabase Auth) y el tiempo real.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Pendiente para las siguientes fases
+
+- Fase 2: dashboard con reportes semanales y mensuales y gráficos.
+- Fase 3: mapa del salón con las mesas animadas y editor para ubicarlas (las columnas `pos_x`, `pos_y` y `shape` ya existen).
