@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Bag, Bank, CreditCard, Money, Note, Receipt } from "@phosphor-icons/react";
+import { ArrowLeft, Bag, CashRegister, Note, Receipt } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
-import { clock, money, PAYMENT_LABEL, STATUS_LABEL } from "@/lib/format";
-import type { Cart, Category, DiningTable, Order, OrderStatus, PaymentMethod, Product, WaiterCall } from "@/lib/types";
+import { clock, money, STATUS_LABEL } from "@/lib/format";
+import type { Cart, Category, DiningTable, Order, OrderStatus, Product, WaiterCall } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { CallAlert } from "@/components/CallAlert";
 import { MenuPicker } from "@/components/MenuPicker";
@@ -24,8 +24,6 @@ const ROUND_STYLE: Record<OrderStatus, string> = {
   entregado: "bg-white/10 text-white/60",
   cancelado: "bg-red-500/15 text-red-300",
 };
-
-const PAY_ICON = { efectivo: Money, tarjeta: CreditCard, transferencia: Bank } as const;
 
 export function TableView() {
   const { id } = useParams<{ id: string }>();
@@ -45,8 +43,6 @@ export function TableView() {
   const [sending, setSending] = useState(false);
   const [tab, setTab] = useState<"pedido" | "cuenta">("pedido");
   const [ticketOpen, setTicketOpen] = useState(false);
-  const [payOpen, setPayOpen] = useState(false);
-  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -138,25 +134,11 @@ export function TableView() {
     void loadOrders();
   }
 
-  async function closeAccount(method: PaymentMethod) {
-    setPaying(true);
-    const { data, error } = await supabase.rpc("close_table_account", { p_table_id: id, p_payment_method: method });
-    setPaying(false);
-    if (error) {
-      show(errorText(error), "error");
-      return;
-    }
-    setPayOpen(false);
-    show(`Cuenta cobrada: ${money(data as number)} en ${PAYMENT_LABEL[method].toLowerCase()}`);
-    setTimeout(() => router.push("/mesero"), 1200);
-  }
-
   if (!profile || !table) return <StaffLoading />;
 
   const count = cartCount(cart);
   const draftTotal = cartTotal(cart, products);
   const tableTotal = orders.reduce((s, o) => s + Number(o.total), 0);
-  const pendingDelivery = orders.filter((o) => o.status !== "entregado").length;
 
   // La cuenta junta todo lo que pidió la mesa, sin importar en qué ronda se envió
   const bill = new Map<string, { name: string; toGo: boolean; quantity: number; subtotal: number }>();
@@ -265,13 +247,9 @@ export function TableView() {
                 <span className="title-2">Total</span>
                 <span className="heading-4 tabular-nums">{money(tableTotal)}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setPayOpen(true)}
-                className="focus-ring button-lg mt-3 flex w-full items-center justify-center rounded-2xl bg-white px-3 py-4 text-night transition duration-300 ease-soft hover:bg-white/90 active:scale-[0.98]"
-              >
-                Cobrar y cerrar mesa
-              </button>
+              <p className="body-6 mt-3 flex items-center gap-2 text-white/50">
+                <CashRegister size={18} weight="bold" aria-hidden /> El cobro se hace en caja. Dile al cliente que se acerque con el número de mesa.
+              </p>
             </section>
 
             <section aria-labelledby="rondas" className="space-y-3">
@@ -367,34 +345,6 @@ export function TableView() {
         />
       </Sheet>
 
-      <Sheet open={payOpen} onClose={() => !paying && setPayOpen(false)} title={`Cobrar Mesa ${table.number}`}>
-        <div className="mb-6 text-center">
-          <p className="caption-2 text-white/60">Total a cobrar</p>
-          <p className="heading-3 tabular-nums">{money(tableTotal)}</p>
-          {pendingDelivery > 0 && (
-            <p className="body-6 mt-3 rounded-xl bg-amber-500/10 p-3 text-amber-200">
-              {pendingDelivery === 1 ? "Hay 1 ronda sin entregar." : `Hay ${pendingDelivery} rondas sin entregar.`} Al cobrar se marcan como entregadas.
-            </p>
-          )}
-        </div>
-        <p className="title-3 mb-2">¿Cómo paga el cliente?</p>
-        <div className="grid gap-2">
-          {(Object.keys(PAYMENT_LABEL) as PaymentMethod[]).map((m) => {
-            const Icon = PAY_ICON[m];
-            return (
-              <button
-                key={m}
-                type="button"
-                disabled={paying}
-                onClick={() => closeAccount(m)}
-                className="focus-ring button-lg flex items-center gap-3 rounded-2xl bg-raised px-4 py-4 ring-1 ring-line transition duration-300 ease-soft hover:bg-line active:scale-[0.98] disabled:opacity-60"
-              >
-                <Icon size={22} weight="bold" aria-hidden /> {PAYMENT_LABEL[m]}
-              </button>
-            );
-          })}
-        </div>
-      </Sheet>
     </div>
   );
 }

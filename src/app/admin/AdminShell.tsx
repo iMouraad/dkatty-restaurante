@@ -11,6 +11,7 @@ const TABS = [
   { href: "/admin/productos", label: "Carta" },
   { href: "/admin/mesas", label: "Mesas y QR" },
   { href: "/admin/usuarios", label: "Usuarios" },
+  { href: "/caja", label: "Caja" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

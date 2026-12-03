@@ -46,11 +46,13 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administrador",
   mesero: "Mesero",
   cocina: "Cocina",
+  caja: "Caja",
 };
 
 export function homeFor(role: Role): string {
   if (role === "admin") return "/admin";
   if (role === "mesero") return "/mesero";
+  if (role === "caja") return "/caja";
   return "/cocina";
 }
 

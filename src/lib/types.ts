@@ -1,4 +1,4 @@
-export type Role = "admin" | "mesero" | "cocina";
+export type Role = "admin" | "mesero" | "cocina" | "caja";
 export type OrderStatus = "nuevo" | "preparando" | "listo" | "entregado" | "cancelado";
 export type CallType = "atencion" | "cuenta";
 export type PaymentMethod = "efectivo" | "tarjeta" | "transferencia";
@@ -84,3 +84,39 @@ export interface Profile {
 
 /** clave -> cantidad. La clave es el id del producto, o "id:llevar" si es para llevar */
 export type Cart = Record<string, number>;
+
+export interface CashSession {
+  id: number;
+  opened_by: string;
+  opened_at: string;
+  opening_amount: number;
+  closed_at: string | null;
+  expected_cash: number | null;
+  counted_cash: number | null;
+}
+
+export interface CashMovement {
+  id: number;
+  session_id: number;
+  kind: "retiro" | "ingreso";
+  amount: number;
+  reason: string;
+  detail: string | null;
+  created_by: string;
+  created_at: string;
+}
+
+export interface Payment {
+  id: number;
+  session_id: number;
+  table_id: string;
+  method: PaymentMethod;
+  amount: number;
+  received: number | null;
+  change: number | null;
+  /** Platos cobrados cuando se divide por platos */
+  items: { item_id: number; quantity: number }[] | null;
+  settled_at: string | null;
+  created_by: string;
+  created_at: string;
+}
