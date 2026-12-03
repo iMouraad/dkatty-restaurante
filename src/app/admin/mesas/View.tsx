@@ -146,7 +146,7 @@ export default function AdminMesas() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-8">
         {tables.map((t) => (
           <article key={t.id} className={`card p-5 text-center print:break-inside-avoid print:shadow-none ${t.active ? "" : "opacity-50"}`}>
-            <div className="text-sm font-semibold uppercase tracking-widest text-stone-500">DKatty</div>
+            <div className="text-sm font-semibold uppercase tracking-widest text-stone-500">D’Katty</div>
             <div className="text-3xl font-black">Mesa {t.number}</div>
             {qrs[t.id] ? (
               // eslint-disable-next-line @next/next/no-img-element

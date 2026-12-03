@@ -3,10 +3,13 @@
 import type { Product } from "@/lib/types";
 
 const EMOJI: [RegExp, string][] = [
-  [/asado|churrasco|carne|lomo|parrill/i, "🥩"],
-  [/pollo|alitas/i, "🍗"],
-  [/encebollado|caldo|sopa|locro|sancocho/i, "🍲"],
-  [/ceviche|camar[oó]n|marisc|pescado|corvina/i, "🦐"],
+  [/concha/i, "🦪"],
+  [/camar[oó]n|marinero|ceviche|marisc/i, "🍤"],
+  [/tilapia|pescado|corvina/i, "🐟"],
+  [/huevo|bol[oó]n|tigrillo/i, "🍳"],
+  [/asado|churrasco|carne|lomo|parrill|chuleta|costilla|bistec|ubre|longaniza|chancho/i, "🥩"],
+  [/pollo|alitas|gallina|pato|pechuga/i, "🍗"],
+  [/encebollado|caldo|sopa|locro|sancocho|guatita|encocado|bandera/i, "🍲"],
   [/empanada/i, "🥟"],
   [/bol[oó]n|verde|maduro|patac[oó]n/i, "🍌"],
   [/arroz|chaulafan|men[eu]stra/i, "🍛"],

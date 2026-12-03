@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { CustomerHome } from "@/components/landing/CustomerHome";
 
 export const metadata: Metadata = {
-  title: "DKatty · Carta",
-  description: "Mira la carta de DKatty con fotos, precios e ingredientes.",
+  title: "D’Katty · Carta",
+  description: "Mira la carta de D’Katty con fotos, precios e ingredientes.",
   // Sin indexar hasta tener el dominio definitivo
   robots: { index: false, follow: false },
   openGraph: {
-    title: "DKatty · Carta",
+    title: "D’Katty · Carta",
     description: "Carta con fotos, precios e ingredientes.",
     type: "website",
     locale: "es_EC",

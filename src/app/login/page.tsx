@@ -45,7 +45,7 @@ export default function LoginPage() {
       <form onSubmit={onSubmit} className="card w-full max-w-sm space-y-4 p-6">
         <div className="text-center">
           <Link href="/" className="text-3xl font-black text-brand-600">
-            DKatty
+            D’Katty
           </Link>
           <h1 className="mt-1 text-stone-600">Ingreso del personal</h1>
         </div>

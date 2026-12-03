@@ -28,7 +28,7 @@ export function StaffHeader({ profile, withSound = false, dark = false }: { prof
       <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
           <Link href={homeFor(profile.role)} className="text-xl font-bold tracking-tight text-brand-600">
-            DKatty
+            D’Katty
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm text-stone-600 sm:inline">
@@ -51,7 +51,7 @@ export function StaffHeader({ profile, withSound = false, dark = false }: { prof
     <header className="sticky top-0 z-30 bg-night print:hidden">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
         <Link href={homeFor(profile.role)} className="focus-ring flex min-w-0 flex-col rounded-lg">
-          <span className="heading-6 text-brand-500">DKatty</span>
+          <span className="heading-6 text-brand-500">D’Katty</span>
           <span className="caption-5 truncate text-white/50">
             {ROLE_LABEL[profile.role]} · {profile.full_name}
           </span>

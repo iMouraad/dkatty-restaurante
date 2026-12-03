@@ -56,7 +56,7 @@ export function Nav({
         className="fixed inset-x-0 top-3 z-40 mx-auto flex w-fit max-w-[calc(100%-24px)] items-center gap-2 rounded-full bg-deep/70 p-1 pl-4 ring-1 ring-white/10 backdrop-blur-xl"
       >
         <a href="#inicio" className="focus-ring title-2 mr-2 rounded-full font-semibold text-brand-500">
-          DKatty
+          D’Katty
         </a>
         {tableNumber !== undefined && (
           <span className="caption-3 whitespace-nowrap rounded-full bg-brand-500/15 px-2 py-1 text-brand-500 ring-1 ring-brand-500/40">

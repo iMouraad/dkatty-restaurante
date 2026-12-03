@@ -139,7 +139,7 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
       {/* Cabecera */}
       <header className="sticky top-0 z-20 bg-night/95 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto flex w-fit items-center gap-3 rounded-full bg-deep/70 p-1 pl-4 ring-1 ring-white/10">
-          <span className="heading-6 text-brand-500">DKatty</span>
+          <span className="heading-6 text-brand-500">D’Katty</span>
           <span className="caption-3 rounded-full bg-brand-500/15 px-3 py-2 text-brand-500 ring-1 ring-brand-500/40">
             {table ? `Mesa ${table.number}` : "Carta"}
           </span>

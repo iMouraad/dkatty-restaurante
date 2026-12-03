@@ -13,14 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DKatty Restaurant",
+  title: "D’Katty Restaurant",
   description: "Carta digital, pedidos a cocina y atención por mesa",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ea580c",
+  themeColor: "#e0304a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
