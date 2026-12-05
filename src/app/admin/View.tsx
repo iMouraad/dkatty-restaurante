@@ -49,70 +49,60 @@ export default function AdminResumen() {
   const top = [...productMap.entries()].sort((a, b) => b[1].qty - a[1].qty).slice(0, 8);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-black">Resumen de hoy</h1>
-        <p className="text-stone-500">
+        <h1 className="heading-5 text-stone-900">Resumen de hoy</h1>
+        <p className="body-6 mt-1 text-stone-500">
           {new Date().toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long" })} · solo cuentas ya cobradas
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Ventas cobradas" value={money(total)} strong />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+        <Stat label="Ventas cobradas" value={money(total)} />
         <Stat label="Pedidos cobrados" value={String(paid.length)} />
         <Stat label="Promedio por pedido" value={money(paid.length ? total / paid.length : 0)} />
-        <Stat label="Por cobrar ahora" value={money(openTotal)} hint={`${openTables} mesa(s) abiertas`} />
+        <Stat label="Por cobrar ahora" value={money(openTotal)} hint={`${openTables} ${openTables === 1 ? "mesa abierta" : "mesas abiertas"}`} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="mb-3 font-bold">Por forma de pago</h2>
-          <ul className="space-y-2">
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section>
+          <h2 className="title-3 mb-2 text-stone-900">Por forma de pago</h2>
+          <ul className="divide-y divide-stone-200">
             {byMethod.map(({ m, total: t }) => (
-              <li key={m} className="flex justify-between">
+              <li key={m} className="body-6 flex justify-between py-3 text-stone-600">
                 <span>{PAYMENT_LABEL[m]}</span>
-                <span className="font-semibold">{money(t)}</span>
+                <span className="body-5 tabular-nums text-stone-900">{money(t)}</span>
               </li>
             ))}
           </ul>
         </section>
-        <section className="card p-5">
-          <h2 className="mb-3 font-bold">Lo más vendido hoy</h2>
+        <section>
+          <h2 className="title-3 mb-2 text-stone-900">Lo más vendido hoy</h2>
           {top.length === 0 ? (
-            <p className="text-stone-500">Aún no hay ventas cobradas hoy.</p>
+            <p className="body-6 py-3 text-stone-500">Aún no hay ventas cobradas hoy.</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="text-left text-stone-500">
-                <tr>
-                  <th className="pb-2 font-medium">Producto</th>
-                  <th className="pb-2 text-right font-medium">Cant.</th>
-                  <th className="pb-2 text-right font-medium">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {top.map(([name, v]) => (
-                  <tr key={name}>
-                    <td className="py-1.5">{name}</td>
-                    <td className="py-1.5 text-right tabular-nums">{v.qty}</td>
-                    <td className="py-1.5 text-right tabular-nums">{money(v.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="divide-y divide-stone-200">
+              {top.map(([name, v]) => (
+                <li key={name} className="body-6 flex items-center gap-3 py-3 text-stone-600">
+                  <span className="min-w-0 flex-1 truncate text-stone-900">{name}</span>
+                  <span className="tabular-nums">x{v.qty}</span>
+                  <span className="body-5 w-20 text-right tabular-nums text-stone-900">{money(v.total)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </div>
-      <p className="text-sm text-stone-500">Los reportes semanales y mensuales con gráficos llegan en la fase 2.</p>
     </div>
   );
 }
 
-function Stat({ label, value, hint, strong }: { label: string; value: string; hint?: string; strong?: boolean }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className={`card p-5 ${strong ? "bg-brand-500 text-white ring-brand-600" : ""}`}>
-      <div className={`text-sm ${strong ? "text-white/80" : "text-stone-500"}`}>{label}</div>
-      <div className="mt-1 text-3xl font-black tabular-nums">{value}</div>
-      {hint && <div className="mt-1 text-sm text-stone-500">{hint}</div>}
+    <div>
+      <div className="caption-2 text-stone-500">{label}</div>
+      <div className="heading-5 mt-1 tabular-nums text-stone-900">{value}</div>
+      {hint && <div className="caption-5 mt-1 text-stone-400">{hint}</div>}
     </div>
   );
 }

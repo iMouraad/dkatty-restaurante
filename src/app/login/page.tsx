@@ -40,39 +40,52 @@ export default function LoginPage() {
     }
   }
 
+  const field =
+    "body-3 mt-2 w-full rounded-xl bg-raised px-4 py-3 text-white outline-none transition duration-300 ease-soft placeholder:text-white/30 focus:ring-2 focus:ring-brand-500";
+
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <form onSubmit={onSubmit} className="card w-full max-w-sm space-y-4 p-6">
-        <div className="text-center">
-          <Link href="/" className="text-3xl font-black text-brand-600">
-            D’Katty
+    <main className="staff-app flex min-h-dvh flex-1 items-center justify-center bg-night px-4 py-12 text-white">
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6">
+        <div>
+          <Link href="/" className="focus-ring inline-block rounded">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo fijo */}
+            <img src="/logo-dkatty.png" alt="D’Katty Restaurant" className="w-56" />
           </Link>
-          <h1 className="mt-1 text-stone-600">Ingreso del personal</h1>
+          <h1 className="body-6 mt-1 text-white/50">Ingreso del personal</h1>
         </div>
-        <label className="block text-sm font-medium">
-          Correo
-          <input
-            className="input mt-1"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label className="block text-sm font-medium">
-          Contraseña
-          <input
-            className="input mt-1"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full" disabled={loading}>
+        <div className="space-y-4">
+          <label className="caption-1 block text-white/70">
+            Correo
+            <input
+              className={field}
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <label className="caption-1 block text-white/70">
+            Contraseña
+            <input
+              className={field}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        </div>
+        {error && (
+          <p role="alert" className="body-6 text-red-300">
+            {error}
+          </p>
+        )}
+        <button
+          className="focus-ring button-md w-full rounded-xl bg-white px-3 py-3 text-night transition duration-300 ease-soft hover:bg-white/90 active:scale-[0.98] disabled:opacity-50"
+          disabled={loading}
+        >
           {loading ? "Ingresando…" : "Ingresar"}
         </button>
       </form>

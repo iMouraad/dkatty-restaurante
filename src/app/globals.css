@@ -59,7 +59,7 @@ body {
   @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
 }
 @utility card {
-  @apply rounded-2xl bg-white shadow-sm ring-1 ring-stone-200;
+  @apply rounded-2xl bg-white ring-1 ring-stone-200;
 }
 
 /* Fila deslizable sin barra visible (pestañas de la carta) */

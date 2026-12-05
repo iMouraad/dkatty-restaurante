@@ -25,19 +25,19 @@ export function StaffHeader({ profile, withSound = false, dark = false }: { prof
 
   if (!dark) {
     return (
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur print:hidden">
+      <header className="sticky top-0 z-30 bg-[#fafaf9]/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <Link href={homeFor(profile.role)} className="text-xl font-bold tracking-tight text-brand-600">
+          <Link href={homeFor(profile.role)} className="heading-6 text-brand-500">
             D’Katty
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-sm text-stone-600 sm:inline">
+            <span className="caption-2 hidden text-stone-500 sm:inline">
               {profile.full_name} · {ROLE_LABEL[profile.role]}
             </span>
             <button
               type="button"
               onClick={() => void supabase.auth.signOut()}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100"
+              className="button-sm rounded-full px-3 py-2 text-stone-500 transition duration-300 ease-soft hover:bg-stone-100 hover:text-stone-900"
             >
               Salir
             </button>
