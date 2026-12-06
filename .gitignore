@@ -44,4 +44,4 @@ CREDENCIALES-PRUEBA.md
 .env*.local
 
 # QR de prueba con la IP local
-qr-mesa-*.png
+qr-*.png

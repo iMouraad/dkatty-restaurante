@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bag, Bank, CheckCircle, Money } from "@phosphor-icons/react";
+import { Bag, Bank, CheckCircle, Minus, Money, User } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
 import { clock } from "@/lib/format";
 import type { DiningTable, Order, Payment } from "@/lib/types";
@@ -12,12 +12,11 @@ import {
   parseMoney,
   PrimaryButton,
   Segmented,
-  Stepper,
   toCents,
   usd,
 } from "./parts";
 
-type Mode = "todo" | "partes" | "platos";
+type Mode = "todo" | "platos";
 type Method = "efectivo" | "transferencia";
 
 /** Platos iguales de la cuenta agrupados, con lo que todavía falta cobrar de cada uno */
@@ -79,7 +78,7 @@ export function CobroSheet({
   const lines = useMemo(() => buildLines(orders, payments), [orders, payments]);
 
   const [mode, setMode] = useState<Mode>("todo");
-  const [people_, setPeople] = useState(2);
+  const [person, setPerson] = useState(1);
   const [pick, setPick] = useState<Record<string, number>>({});
   const [method, setMethod] = useState<Method>("efectivo");
   const [received, setReceived] = useState("");
@@ -87,14 +86,7 @@ export function CobroSheet({
   const [done, setDone] = useState<{ change: number | null } | null>(null);
 
   const picked = lines.reduce((s, l) => s + (pick[l.key] ?? 0) * l.unit, 0);
-  const amount =
-    mode === "todo"
-      ? left
-      : mode === "partes"
-        ? people_ <= 1
-          ? left
-          : Math.round(left / people_)
-        : Math.min(picked, left);
+  const amount = mode === "todo" ? left : Math.min(picked, left);
   const got = parseMoney(received);
   const change = method === "efectivo" && got !== null ? got - amount : null;
   const canPay =
@@ -140,11 +132,11 @@ export function CobroSheet({
       return;
     }
     show(
-      `Pago registrado${thisChange ? `. Vuelto ${usd(thisChange)}` : ""}. Falta ${usd(remaining)}`,
+      `${mode === "platos" ? `Persona ${person} pagó` : "Pago registrado"}${thisChange ? `. Vuelto ${usd(thisChange)}` : ""}. Falta ${usd(remaining)}`,
     );
     setReceived("");
     setPick({});
-    if (mode === "partes") setPeople((n) => Math.max(1, n - 1));
+    if (mode === "platos") setPerson((n) => n + 1);
   }
 
   async function voidPayment(p: Payment) {
@@ -249,62 +241,73 @@ export function CobroSheet({
             onChange={(m) => {
               setMode(m);
               setReceived("");
+              setPick({});
             }}
             options={[
               { value: "todo", label: "Todo junto" },
-              { value: "partes", label: "En partes" },
-              { value: "platos", label: "Por platos" },
+              { value: "platos", label: "Cada quien lo suyo" },
             ]}
           />
 
-          {mode === "partes" && (
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="title-4">Personas que faltan pagar</p>
-                <p className="caption-5 text-white/50 tabular-nums">
-                  Cada una paga {usd(amount)}
-                </p>
-              </div>
-              <Stepper
-                value={people_}
-                onChange={setPeople}
-                min={1}
-                max={30}
-                label="personas"
-              />
-            </div>
-          )}
-
           {mode === "platos" && (
-            <ul className="divide-y divide-line">
-              {lines.map((l) => (
-                <li
-                  key={l.key}
-                  className={`flex items-center gap-3 py-3 ${l.free === 0 ? "opacity-40" : ""}`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="title-4">{l.name}</p>
-                    <p className="caption-5 flex items-center gap-1 text-white/50 tabular-nums">
-                      {usd(l.unit)} c/u ·{" "}
-                      {l.free === 0 ? "ya pagado" : `quedan ${l.free}`}
-                      {l.toGo && (
-                        <span className="flex items-center gap-1 text-sky-300">
-                          · <Bag size={12} aria-hidden /> llevar
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  {l.free > 0 && (
-                    <Stepper
-                      value={pick[l.key] ?? 0}
-                      onChange={(n) => setPick({ ...pick, [l.key]: n })}
-                      max={l.free}
-                      label={l.name}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-3">
+              <p className="title-3 flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500">
+                  <User size={14} weight="bold" aria-hidden />
+                </span>
+                Persona {person}: toca lo que consumió
+              </p>
+              <ul className="grid grid-cols-2 gap-2">
+                {lines
+                  .filter((l) => l.free > 0)
+                  .map((l) => {
+                    const n = pick[l.key] ?? 0;
+                    const full = n >= l.free;
+                    return (
+                      <li key={l.key} className="relative">
+                        <button
+                          type="button"
+                          onClick={() => !full && setPick({ ...pick, [l.key]: n + 1 })}
+                          aria-label={`Agregar ${l.name} a la persona ${person}`}
+                          className={`focus-ring flex h-full w-full flex-col justify-between gap-2 rounded-2xl p-3 text-left transition duration-300 ease-soft active:scale-[0.96] ${
+                            n > 0 ? "bg-brand-500/20 ring-2 ring-brand-500" : "bg-raised ring-1 ring-line hover:ring-white/30"
+                          } ${full ? "cursor-default" : ""}`}
+                        >
+                          <span className="title-4 line-clamp-2 pr-6">{l.name}</span>
+                          <span className="caption-5 flex flex-wrap items-center gap-1 tabular-nums text-white/50">
+                            {usd(l.unit)} · quedan {l.free - n}
+                            {l.toGo && (
+                              <span className="flex items-center gap-1 text-sky-300">
+                                <Bag size={12} aria-hidden /> llevar
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                        {n > 0 && (
+                          <>
+                            <span className="caption-3 pointer-events-none absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-500 px-1 tabular-nums">
+                              {n}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setPick({ ...pick, [l.key]: n - 1 })}
+                              aria-label={`Quitar un ${l.name}`}
+                              className="focus-ring absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-night/70 text-white/80 transition duration-300 ease-soft hover:bg-night active:scale-[0.9]"
+                            >
+                              <Minus size={12} weight="bold" aria-hidden />
+                            </button>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+              {lines.some((l) => l.free === 0) && (
+                <p className="caption-5 text-white/40">
+                  Ya pagado: {lines.filter((l) => l.free === 0).map((l) => l.name).join(", ")}
+                </p>
+              )}
+            </div>
           )}
         </section>
 
@@ -386,9 +389,11 @@ export function CobroSheet({
           {busy
             ? "Cobrando…"
             : amount > 0
-              ? `Cobrar ${usd(amount)}`
+              ? mode === "platos"
+                ? `Cobrar ${usd(amount)} a la persona ${person}`
+                : `Cobrar ${usd(amount)}`
               : mode === "platos"
-                ? "Elige los platos"
+                ? `Toca lo que consumió la persona ${person}`
                 : "Cobrar"}
         </PrimaryButton>
       </div>

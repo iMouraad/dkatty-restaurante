@@ -118,7 +118,7 @@ export default function AdminMesas() {
     <div className="space-y-6">
       <Flash flash={flash} />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="text-2xl font-black">Mesas y códigos QR</h1>
+        <h1 className="text-2xl font-semibold">Mesas y códigos QR</h1>
         <button type="button" className="btn-dark" onClick={() => window.print()}>
           <Printer size={18} weight="bold" aria-hidden /> Imprimir todos los QR
         </button>
@@ -130,7 +130,7 @@ export default function AdminMesas() {
           <input className="input mt-1 font-mono text-sm" value={base} onChange={(e) => saveBase(e.target.value)} />
         </label>
         {isLocal ? (
-          <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="flex items-start gap-2 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">
             <Warning size={18} weight="bold" className="mt-0.5 shrink-0" aria-hidden />
             <span>
             Con <b>localhost</b> el QR solo funciona en esta computadora. Para probar con tu celular en el mismo wifi, cambia
@@ -139,27 +139,27 @@ export default function AdminMesas() {
             </span>
           </p>
         ) : (
-          <p className="text-sm text-stone-500">Imprime los QR cuando esta dirección sea la definitiva.</p>
+          <p className="text-sm text-white/50">Imprime los QR cuando esta dirección sea la definitiva.</p>
         )}
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-8">
         {tables.map((t) => (
           <article key={t.id} className={`card p-5 text-center print:break-inside-avoid print:shadow-none ${t.active ? "" : "opacity-50"}`}>
-            <div className="text-sm font-semibold uppercase tracking-widest text-stone-500">D’Katty</div>
-            <div className="text-3xl font-black">Mesa {t.number}</div>
+            <div className="text-sm font-semibold uppercase tracking-widest text-white/50">D’Katty</div>
+            <div className="text-3xl font-semibold">Mesa {t.number}</div>
             {qrs[t.id] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={qrs[t.id]} alt={`Código QR de la Mesa ${t.number}`} className="mx-auto my-3 aspect-square w-full max-w-60" />
             ) : (
-              <div className="mx-auto my-3 aspect-square w-full max-w-60 animate-pulse rounded-xl bg-stone-100" />
+              <div className="mx-auto my-3 aspect-square w-full max-w-60 animate-pulse rounded-xl bg-raised" />
             )}
             <div className="text-sm font-medium">Escanea para ver la carta y pedir</div>
             <div className="mt-3 space-y-2 print:hidden">
-              <a href={urlFor(t)} target="_blank" rel="noreferrer" className="block truncate text-xs text-brand-600 underline">
+              <a href={urlFor(t)} target="_blank" rel="noreferrer" className="block truncate text-xs text-brand-500 underline">
                 {urlFor(t)}
               </a>
-              <div className="text-xs text-stone-500">
+              <div className="text-xs text-white/50">
                 {t.seats} puestos · {t.active ? "activa" : "desactivada"}
               </div>
               <div className="flex flex-wrap justify-center gap-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Camera } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, Camera, Plus } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash } from "@/lib/hooks";
@@ -57,6 +57,7 @@ export default function AdminProductos() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [newCat, setNewCat] = useState("");
+  const [catOpen, setCatOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [c, p] = await Promise.all([
@@ -152,7 +153,10 @@ export default function AdminProductos() {
       supabase.from("categories").insert({ name: newCat.trim(), sort_order: cats.length + 1 }),
       "Categoría agregada",
     );
-    if (ok) setNewCat("");
+    if (ok) {
+      setNewCat("");
+      setCatOpen(false);
+    }
   }
 
   async function renameCategory(c: Category) {
@@ -187,15 +191,22 @@ export default function AdminProductos() {
     <div className="space-y-6">
       <Flash flash={flash} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-black">Carta</h1>
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={cats.length === 0}
-          onClick={() => setDraft(emptyDraft(cats[0]?.id ?? ""))}
-        >
-          + Nuevo producto
-        </button>
+        <h1 className="heading-5">Carta</h1>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-light" onClick={() => setCatOpen(true)}>
+            <Plus size={16} weight="bold" aria-hidden />
+            Nueva categoría
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={cats.length === 0}
+            onClick={() => setDraft(emptyDraft(cats[0]?.id ?? ""))}
+          >
+            <Plus size={16} weight="bold" aria-hidden />
+            Nuevo producto
+          </button>
+        </div>
       </div>
 
       {cats.map((c, idx) => {
@@ -203,21 +214,21 @@ export default function AdminProductos() {
         return (
           <section key={c.id} className="card p-4">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <h2 className={`text-lg font-bold ${c.active ? "" : "text-stone-400 line-through"}`}>{c.name}</h2>
-              <span className="text-sm text-stone-500">{list.length} productos</span>
+              <h2 className={`text-lg font-bold ${c.active ? "" : "text-white/40 line-through"}`}>{c.name}</h2>
+              <span className="text-sm text-white/50">{list.length} productos</span>
               <div className="ml-auto flex flex-wrap gap-1 text-sm">
-                <button type="button" className="rounded-lg px-2 py-1 hover:bg-stone-100" onClick={() => moveCategory(idx, -1)} aria-label="Subir">
+                <button type="button" className="rounded-lg px-2 py-1 hover:bg-raised" onClick={() => moveCategory(idx, -1)} aria-label="Subir">
                   <ArrowUp size={16} weight="bold" aria-hidden />
                 </button>
-                <button type="button" className="rounded-lg px-2 py-1 hover:bg-stone-100" onClick={() => moveCategory(idx, 1)} aria-label="Bajar">
+                <button type="button" className="rounded-lg px-2 py-1 hover:bg-raised" onClick={() => moveCategory(idx, 1)} aria-label="Bajar">
                   <ArrowDown size={16} weight="bold" aria-hidden />
                 </button>
-                <button type="button" className="rounded-lg px-2 py-1 hover:bg-stone-100" onClick={() => renameCategory(c)}>
+                <button type="button" className="rounded-lg px-2 py-1 hover:bg-raised" onClick={() => renameCategory(c)}>
                   Renombrar
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg px-2 py-1 hover:bg-stone-100"
+                  className="rounded-lg px-2 py-1 hover:bg-raised"
                   onClick={() =>
                     run(
                       supabase.from("categories").update({ active: !c.active }).eq("id", c.id),
@@ -227,21 +238,21 @@ export default function AdminProductos() {
                 >
                   {c.active ? "Ocultar" : "Mostrar"}
                 </button>
-                <button type="button" className="rounded-lg px-2 py-1 text-red-600 hover:bg-red-50" onClick={() => deleteCategory(c)}>
+                <button type="button" className="rounded-lg px-2 py-1 text-red-400 hover:bg-red-500/10" onClick={() => deleteCategory(c)}>
                   Eliminar
                 </button>
               </div>
             </div>
             {list.length === 0 ? (
-              <p className="text-sm text-stone-500">Sin productos.</p>
+              <p className="text-sm text-white/50">Sin productos.</p>
             ) : (
-              <ul className="divide-y divide-stone-100">
+              <ul className="divide-y divide-line">
                 {list.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 py-2">
                     <ProductPhoto product={p} className="h-14 w-14 shrink-0 rounded-xl" emojiSize="text-2xl" />
                     <div className="min-w-0 flex-1">
-                      <div className={`font-semibold ${p.available ? "" : "text-stone-400"}`}>{p.name}</div>
-                      {p.description && <div className="truncate text-sm text-stone-500">{p.description}</div>}
+                      <div className={`font-semibold ${p.available ? "" : "text-white/40"}`}>{p.name}</div>
+                      {p.description && <div className="truncate text-sm text-white/50">{p.description}</div>}
                     </div>
                     <div className="font-bold tabular-nums">{money(p.price)}</div>
                     <button
@@ -253,7 +264,7 @@ export default function AdminProductos() {
                         )
                       }
                       className={`rounded-full px-3 py-1 text-xs font-bold ${
-                        p.available ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-600"
+                        p.available ? "bg-emerald-500/15 text-emerald-300" : "bg-raised text-white/70"
                       }`}
                     >
                       {p.available ? "Disponible" : "Agotado"}
@@ -273,15 +284,29 @@ export default function AdminProductos() {
         );
       })}
 
-      <section className="card flex flex-wrap items-end gap-2 p-4">
-        <label className="flex-1 text-sm font-medium">
-          Nueva categoría
-          <input className="input mt-1" value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Ej: Mariscos" />
-        </label>
-        <button type="button" className="btn-dark" onClick={addCategory}>
-          Agregar
-        </button>
-      </section>
+      <Modal open={catOpen} onClose={() => setCatOpen(false)} title="Nueva categoría">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addCategory();
+          }}
+        >
+          <label className="caption-1 block text-white/70">
+            Nombre
+            <input
+              className="input mt-2"
+              autoFocus
+              value={newCat}
+              onChange={(e) => setNewCat(e.target.value)}
+              placeholder="Ej: Bebidas"
+            />
+          </label>
+          <button type="submit" className="btn-primary w-full" disabled={!newCat.trim()}>
+            Agregar categoría
+          </button>
+        </form>
+      </Modal>
 
       <Modal open={!!draft} onClose={() => !saving && setDraft(null)} title={draft?.id ? "Editar producto" : "Nuevo producto"}>
         {draft && (
@@ -318,7 +343,7 @@ export default function AdminProductos() {
                     Quitar foto
                   </button>
                 )}
-                <span className="text-xs text-stone-500">Se ve mejor una foto horizontal del plato servido.</span>
+                <span className="text-xs text-white/50">Se ve mejor una foto horizontal del plato servido.</span>
               </div>
             </div>
             <label className="block text-sm font-medium">
@@ -336,7 +361,7 @@ export default function AdminProductos() {
               />
             </label>
             <label className="block text-sm font-medium">
-              Ingredientes <span className="font-normal text-stone-500">(separados por coma)</span>
+              Ingredientes <span className="font-normal text-white/50">(separados por coma)</span>
               <textarea
                 className="input mt-1 resize-none"
                 rows={2}
@@ -384,7 +409,7 @@ export default function AdminProductos() {
               {draft.id && (
                 <button
                   type="button"
-                  className="btn-light text-red-600"
+                  className="btn-light text-red-400"
                   disabled={saving}
                   onClick={() => {
                     const p = products.find((x) => x.id === draft.id);

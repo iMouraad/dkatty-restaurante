@@ -136,7 +136,7 @@ export default function CajaPage() {
   if (!profile || !data) return <StaffLoading />;
 
   return (
-    <div className="staff-app flex min-h-dvh flex-1 flex-col bg-night text-white">
+    <div className="staff-app flex min-h-dvh flex-1 flex-col text-white">
       <Flash flash={flash} />
       <StaffHeader profile={profile} dark />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12 pt-2">

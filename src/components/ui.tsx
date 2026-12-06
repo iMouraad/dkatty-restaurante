@@ -19,8 +19,8 @@ export function Flash({ flash }: { flash: { text: string; kind: "ok" | "error" }
 
 export function Loading({ text = "Cargando…" }: { text?: string }) {
   return (
-    <div className="flex flex-1 items-center justify-center p-10 text-stone-500">
-      <span className="mr-3 inline-block h-5 w-5 animate-spin rounded-full border-2 border-stone-300 border-t-brand-500" />
+    <div className="flex flex-1 items-center justify-center p-10 text-white/50">
+      <span className="mr-3 inline-block h-5 w-5 animate-spin rounded-full border-2 border-line border-t-brand-500" />
       {text}
     </div>
   );
@@ -41,7 +41,7 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
       <div
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:max-w-lg sm:rounded-3xl"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-deep p-5 text-white ring-1 ring-line sm:max-w-lg sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -49,7 +49,7 @@ export function Modal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-2 text-2xl leading-none text-stone-500 hover:bg-stone-100" aria-label="Cerrar">
+          <button onClick={onClose} className="rounded-full p-2 text-2xl leading-none text-white/50 hover:bg-raised" aria-label="Cerrar">
             ×
           </button>
         </div>
@@ -60,5 +60,5 @@ export function Modal({
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border-2 border-dashed border-stone-200 p-8 text-center text-stone-500">{children}</div>;
+  return <div className="rounded-2xl border-2 border-dashed border-line p-8 text-center text-white/50">{children}</div>;
 }

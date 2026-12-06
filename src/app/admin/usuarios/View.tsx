@@ -73,11 +73,11 @@ export default function AdminUsuarios() {
   return (
     <div className="space-y-6">
       <Flash flash={flash} />
-      <h1 className="text-2xl font-black">Usuarios del personal</h1>
+      <h1 className="text-2xl font-semibold">Usuarios del personal</h1>
 
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-stone-50 text-left text-stone-500">
+          <thead className="bg-raised text-left text-white/50">
             <tr>
               <th className="px-4 py-3 font-medium">Nombre</th>
               <th className="px-4 py-3 font-medium">Correo</th>
@@ -86,16 +86,16 @@ export default function AdminUsuarios() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-line">
             {staff.map((s) => (
-              <tr key={s.id} className={s.active ? "" : "text-stone-400"}>
+              <tr key={s.id} className={s.active ? "" : "text-white/40"}>
                 <td className="px-4 py-3 font-semibold">
-                  {s.full_name} {s.id === me && <span className="text-xs font-normal text-stone-500">(tú)</span>}
+                  {s.full_name} {s.id === me && <span className="text-xs font-normal text-white/50">(tú)</span>}
                 </td>
                 <td className="px-4 py-3">{s.email}</td>
                 <td className="px-4 py-3">
                   <select
-                    className="rounded-lg border border-stone-300 bg-white px-2 py-1"
+                    className="rounded-lg border border-line bg-raised px-2 py-1 text-white"
                     value={s.role}
                     disabled={s.id === me}
                     onChange={(e) => update(s, { role: e.target.value as Role })}
@@ -114,7 +114,7 @@ export default function AdminUsuarios() {
                     disabled={s.id === me}
                     onClick={() => update(s, { active: !s.active })}
                     className={`rounded-full px-3 py-1 text-xs font-bold disabled:opacity-60 ${
-                      s.active ? "bg-emerald-100 text-emerald-800" : "bg-stone-200 text-stone-600"
+                      s.active ? "bg-emerald-500/15 text-emerald-300" : "bg-raised text-white/70"
                     }`}
                   >
                     {s.active ? "Activo" : "Desactivado"}

@@ -44,7 +44,7 @@ export default function LoginPage() {
     "body-3 mt-2 w-full rounded-xl bg-raised px-4 py-3 text-white outline-none transition duration-300 ease-soft placeholder:text-white/30 focus:ring-2 focus:ring-brand-500";
 
   return (
-    <main className="staff-app flex min-h-dvh flex-1 items-center justify-center bg-night px-4 py-12 text-white">
+    <main className="staff-app flex min-h-dvh flex-1 items-center justify-center px-4 py-12 text-white">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6">
         <div>
           <Link href="/" className="focus-ring inline-block rounded">

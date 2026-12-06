@@ -86,7 +86,7 @@ export default function CocinaPage() {
   const totalList = [...totals.values()].sort((a, b) => b.qty - a.qty);
 
   return (
-    <div className="staff-app flex min-h-dvh flex-1 flex-col bg-night text-white">
+    <div className="staff-app flex min-h-dvh flex-1 flex-col text-white">
       <Flash flash={flash} />
       <StaffHeader profile={profile} withSound dark />
 

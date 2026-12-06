@@ -8,7 +8,7 @@ import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
 import { money, timeAgo } from "@/lib/format";
 import { beep } from "@/lib/sound";
-import { TABLE_STATE, tableState } from "@/lib/tableState";
+import { PAID_MINUTES, TABLE_STATE, tableState } from "@/lib/tableState";
 import type { DiningTable, Order, WaiterCall } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { CallAlert } from "@/components/CallAlert";
@@ -23,11 +23,13 @@ export default function MeseroPage() {
   const [tables, setTables] = useState<DiningTable[] | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [calls, setCalls] = useState<WaiterCall[]>([]);
+  const [paidTables, setPaidTables] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const seen = useRef<Set<string> | null>(null);
 
   const load = useCallback(async () => {
-    const [t, o, c] = await Promise.all([
+    const since = new Date(Date.now() - PAID_MINUTES * 60000).toISOString();
+    const [t, o, c, p] = await Promise.all([
       supabase.from("dining_tables").select("*").eq("active", true).order("number"),
       supabase
         .from("orders")
@@ -36,8 +38,10 @@ export default function MeseroPage() {
         .neq("status", "cancelado")
         .order("id"),
       supabase.from("waiter_calls").select("*").eq("status", "pendiente").order("created_at"),
+      supabase.from("orders").select("table_id").gte("paid_at", since).neq("status", "cancelado"),
     ]);
     if (t.error || o.error || c.error) return;
+    if (!p.error) setPaidTables(new Set((p.data as { table_id: string }[]).map((x) => x.table_id)));
     const newOrders = o.data as unknown as Order[];
     const newCalls = c.data as WaiterCall[];
 
@@ -85,9 +89,9 @@ export default function MeseroPage() {
   const pending = calls.length + ready.length;
 
   return (
-    <div className="staff-app flex min-h-dvh flex-1 flex-col bg-night text-white">
+    <div className="staff-app flex min-h-dvh flex-1 flex-col text-white">
       <Flash flash={flash} />
-      <StaffHeader profile={profile} withSound dark />
+      <StaffHeader profile={profile} withSound />
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 pb-12 pt-4">
         <section aria-labelledby="avisos" className="space-y-3">
           <h1 id="avisos" className="flex items-center gap-2">
@@ -158,7 +162,7 @@ export default function MeseroPage() {
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {tables.map((t) => {
-                const st = tableState(t.id, orders, calls);
+                const st = tableState(t.id, orders, calls, paidTables);
                 const s = TABLE_STATE[st];
                 const total = orders.filter((o) => o.table_id === t.id).reduce((a, o) => a + Number(o.total), 0);
                 const alert = st === "atencion" || st === "cuenta";
@@ -166,22 +170,20 @@ export default function MeseroPage() {
                   <Link
                     key={t.id}
                     href={`/mesero/mesa/${t.id}`}
-                    className={`focus-ring flex aspect-square flex-col justify-between rounded-3xl p-4 transition duration-300 ease-soft hover:bg-raised active:scale-[0.98] ${s.card} ${
+                    className={`focus-ring flex aspect-square flex-col justify-between rounded-3xl p-4 transition duration-300 ease-soft hover:brightness-110 active:scale-[0.98] ${s.card} ${
                       alert ? "animate-shake" : ""
                     }`}
                   >
-                    <span className={`caption-4 flex items-center gap-2 ${s.text}`}>
+                    <span className={`caption-3 flex items-center gap-2 ${s.text}`}>
                       {st === "atencion" ? (
                         <HandWaving size={14} weight="fill" className="animate-wave" aria-hidden />
                       ) : st === "cuenta" ? (
                         <Receipt size={14} weight="fill" className="animate-wave" aria-hidden />
-                      ) : (
-                        <span className={`h-2 w-2 rounded-full ${s.dot}`} aria-hidden />
-                      )}
+                      ) : null}
                       {s.label}
                     </span>
-                    <span className={`heading-1 tabular-nums ${st === "libre" ? "text-white/40" : ""}`}>{t.number}</span>
-                    <span className="caption-2 tabular-nums text-white/50">{total > 0 ? money(total) : "Mesa"}</span>
+                    <span className={`heading-1 tabular-nums ${s.number}`}>{t.number}</span>
+                    <span className={`caption-2 tabular-nums ${s.text}`}>{total > 0 ? money(total) : "Mesa"}</span>
                   </Link>
                 );
               })}

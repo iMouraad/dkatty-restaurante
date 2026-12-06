@@ -9,12 +9,14 @@
   --color-brand-600: #bf2139;
   --color-brand-700: #94182b;
 
-  /* Superficies oscuras de la carta del cliente */
+  /* Superficies oscuras con tono madera (estilo rústico del local) */
   --color-night: #131209;
-  --color-deep: #181818;
-  --color-panel: #1f1f1f;
-  --color-raised: #272727;
-  --color-line: #313131;
+  --color-deep: #1a160f;
+  --color-panel: #221d15e6;
+  --color-raised: #2e271c;
+  --color-line: #3b3225;
+  --color-wood: #a0743f;
+  --color-cream: #f3e9d8;
 
   /* Curva de movimiento: desacelera hasta quedar en su sitio */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -27,13 +29,27 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
-  background: #fafaf9;
-  color: #1c1917;
+  background: #131209;
+  color: #ffffff;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Foto del local de fondo en todas las pantallas, muy oscurecida */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/fondo-local.webp") center / cover no-repeat;
+  opacity: 0.12;
+  pointer-events: none;
+}
+@media print {
+  body::before { display: none; }
 }
 
 /* Botones grandes pensados para tocar con el dedo */
@@ -44,10 +60,10 @@ body {
   @apply btn bg-brand-500 text-white hover:bg-brand-600;
 }
 @utility btn-dark {
-  @apply btn bg-stone-900 text-white hover:bg-stone-800;
+  @apply btn bg-white text-night hover:bg-white/90;
 }
 @utility btn-light {
-  @apply btn bg-white text-stone-800 ring-1 ring-stone-300 hover:bg-stone-100;
+  @apply btn bg-raised text-white ring-1 ring-line hover:bg-line;
 }
 @utility btn-success {
   @apply btn bg-emerald-600 text-white hover:bg-emerald-700;
@@ -56,10 +72,10 @@ body {
   @apply btn bg-red-600 text-white hover:bg-red-700;
 }
 @utility input {
-  @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-xl bg-raised px-3 py-2.5 text-base text-white outline-none ring-1 ring-line placeholder:text-white/30 focus:ring-2 focus:ring-brand-500;
 }
 @utility card {
-  @apply rounded-2xl bg-white ring-1 ring-stone-200;
+  @apply rounded-2xl bg-panel ring-1 ring-line;
 }
 
 /* Fila deslizable sin barra visible (pestañas de la carta) */
@@ -145,21 +161,18 @@ body {
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Carta del cliente: fondo oscuro en toda la página y sin que la vista se estire
-   o se corra hacia los lados al arrastrar con el dedo */
-html:has(.client-app),
-html:has(.client-app) body {
-  background: #131209;
-  color-scheme: dark;
+/* Sin que la vista se estire o se corra hacia los lados al arrastrar con el dedo.
+   Solo el html desplaza la página: si el body también tuviera overflow, la rueda del
+   mouse quedaba atrapada en el body y no bajaba. */
+html:has(.client-app) {
   overflow-x: hidden;
   overscroll-behavior: none;
 }
-
-/* Pantallas del mesero y de la cocina: oscuras, pensadas para el celular */
-html:has(.staff-app),
-html:has(.staff-app) body {
-  background: #131209;
-  color-scheme: dark;
+html:has(.staff-app) {
   overflow-x: hidden;
   overscroll-behavior-y: none;
+}
+html:has(.client-app) body,
+html:has(.staff-app) body {
+  overflow-x: clip;
 }
