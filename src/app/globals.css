@@ -23,6 +23,8 @@
   --animate-fade-up: fade-up 500ms var(--ease-soft) both;
   --animate-ring: ring 2.4s var(--ease-soft) infinite;
   --animate-wave: wave 1.2s var(--ease-soft) infinite;
+  --animate-nudge: nudge 1.8s var(--ease-soft) infinite;
+  @keyframes nudge { 0%, 50%, 100% { transform: translateX(0); } 25% { transform: translateX(6px); } }
   @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(-18deg); } 30% { transform: rotate(14deg); } 45% { transform: rotate(-8deg); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   @keyframes ring { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 85% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
@@ -156,7 +158,7 @@ body::before {
   .reveal { transform: none; transition: opacity 300ms var(--ease-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-ring, .animate-wave { animation: none; }
+  .animate-ring, .animate-wave, .animate-nudge { animation: none; }
   .animate-fade-up { animation: fade-in 300ms var(--ease-soft) both; }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
