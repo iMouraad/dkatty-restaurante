@@ -46,12 +46,12 @@ export default function LoginPage() {
   return (
     <main className="staff-app flex min-h-dvh flex-1 items-center justify-center px-4 py-12 text-white">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6">
-        <div>
+        <div className="flex flex-col items-center text-center">
           <Link href="/" className="focus-ring inline-block rounded">
             {/* eslint-disable-next-line @next/next/no-img-element -- logo fijo */}
-            <img src="/logo-dkatty.png" alt="D’Katty Restaurant" className="w-56" />
+            <img src="/logo-dkatty.webp" alt="D’Katty Restaurant" className="mx-auto w-56" />
           </Link>
-          <h1 className="body-6 mt-1 text-white/50">Ingreso del personal</h1>
+          <h1 className="body-6 mt-2 text-white/50">Ingreso del personal</h1>
         </div>
         <div className="space-y-4">
           <label className="caption-1 block text-white/70">

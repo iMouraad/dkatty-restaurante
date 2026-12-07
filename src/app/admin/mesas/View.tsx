@@ -1,12 +1,12 @@
 "use client";
 
-import { Printer, Warning } from "@phosphor-icons/react";
+import { Plus, Printer, Warning } from "@phosphor-icons/react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState } from "react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash } from "@/lib/hooks";
 import type { DiningTable } from "@/lib/types";
-import { Flash, Loading } from "@/components/ui";
+import { Flash, Loading, Modal } from "@/components/ui";
 
 const BASE_KEY = "dkatty-qr-base";
 
@@ -21,6 +21,7 @@ export default function AdminMesas() {
   const [base, setBase] = useState("");
   const [newNumber, setNewNumber] = useState("");
   const [newSeats, setNewSeats] = useState("4");
+  const [addOpen, setAddOpen] = useState(false);
 
   useEffect(() => {
     let saved = "";
@@ -76,6 +77,8 @@ export default function AdminMesas() {
     const { error } = await supabase.from("dining_tables").insert({ number, name: `Mesa ${number}`, seats });
     if (error) return show(error.code === "23505" ? "Ya existe una mesa con ese número" : errorText(error), "error");
     setNewNumber("");
+    setNewSeats("4");
+    setAddOpen(false);
     show(`Mesa ${number} creada`);
     void load();
   }
@@ -118,10 +121,27 @@ export default function AdminMesas() {
     <div className="space-y-6">
       <Flash flash={flash} />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="text-2xl font-semibold">Mesas y códigos QR</h1>
-        <button type="button" className="btn-dark" onClick={() => window.print()}>
-          <Printer size={18} weight="bold" aria-hidden /> Imprimir todos los QR
-        </button>
+        <div>
+          <h1 className="heading-5">Mesas y códigos QR</h1>
+          <p className="body-6 mt-1 text-white/50">
+            {tables.length} {tables.length === 1 ? "mesa" : "mesas"} · {tables.filter((t) => t.active).length} activas
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-light" onClick={() => window.print()}>
+            <Printer size={16} weight="bold" aria-hidden /> Imprimir todos los QR
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setNewNumber(String(Math.max(0, ...tables.map((t) => t.number)) + 1));
+              setAddOpen(true);
+            }}
+          >
+            <Plus size={16} weight="bold" aria-hidden /> Agregar mesa
+          </button>
+        </div>
       </div>
 
       <section className="card space-y-2 p-4 print:hidden">
@@ -143,7 +163,7 @@ export default function AdminMesas() {
         )}
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-8">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 print:grid-cols-2 print:gap-8">
         {tables.map((t) => (
           <article key={t.id} className={`card p-5 text-center print:break-inside-avoid print:shadow-none ${t.active ? "" : "opacity-50"}`}>
             <div className="text-sm font-semibold uppercase tracking-widest text-white/50">D’Katty</div>
@@ -156,23 +176,23 @@ export default function AdminMesas() {
             )}
             <div className="text-sm font-medium">Escanea para ver la carta y pedir</div>
             <div className="mt-3 space-y-2 print:hidden">
-              <a href={urlFor(t)} target="_blank" rel="noreferrer" className="block truncate text-xs text-brand-500 underline">
+              <a href={urlFor(t)} target="_blank" rel="noreferrer" className="block truncate py-2 text-xs text-white/70 underline underline-offset-2 hover:text-white">
                 {urlFor(t)}
               </a>
               <div className="text-xs text-white/50">
                 {t.seats} puestos · {t.active ? "activa" : "desactivada"}
               </div>
               <div className="flex flex-wrap justify-center gap-1">
-                <button type="button" className="btn-light px-3 py-1.5 text-xs" onClick={() => download(t)} disabled={!qrs[t.id]}>
+                <button type="button" className="min-h-11 lg:min-h-9 btn-light px-3 py-1.5 text-xs" onClick={() => download(t)} disabled={!qrs[t.id]}>
                   Descargar PNG
                 </button>
-                <button type="button" className="btn-light px-3 py-1.5 text-xs" onClick={() => updateSeats(t)}>
+                <button type="button" className="min-h-11 lg:min-h-9 btn-light px-3 py-1.5 text-xs" onClick={() => updateSeats(t)}>
                   Puestos
                 </button>
-                <button type="button" className="btn-light px-3 py-1.5 text-xs" onClick={() => regenerate(t)}>
+                <button type="button" className="min-h-11 lg:min-h-9 btn-light px-3 py-1.5 text-xs" onClick={() => regenerate(t)}>
                   Nuevo QR
                 </button>
-                <button type="button" className="btn-light px-3 py-1.5 text-xs" onClick={() => toggle(t)}>
+                <button type="button" className="min-h-11 lg:min-h-9 btn-light px-3 py-1.5 text-xs" onClick={() => toggle(t)}>
                   {t.active ? "Desactivar" : "Activar"}
                 </button>
               </div>
@@ -181,19 +201,34 @@ export default function AdminMesas() {
         ))}
       </div>
 
-      <section className="card flex flex-wrap items-end gap-2 p-4 print:hidden">
-        <label className="w-32 text-sm font-medium">
-          Nº de mesa
-          <input className="input mt-1" inputMode="numeric" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} />
-        </label>
-        <label className="w-32 text-sm font-medium">
-          Puestos
-          <input className="input mt-1" inputMode="numeric" value={newSeats} onChange={(e) => setNewSeats(e.target.value)} />
-        </label>
-        <button type="button" className="btn-dark" onClick={addTable}>
-          + Agregar mesa
-        </button>
-      </section>
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Agregar mesa">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void addTable();
+          }}
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-sm font-medium">
+              Nº de mesa
+              <input
+                className="input mt-1"
+                inputMode="numeric"
+                required
+                autoFocus
+                value={newNumber}
+                onChange={(e) => setNewNumber(e.target.value)}
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Puestos
+              <input className="input mt-1" inputMode="numeric" value={newSeats} onChange={(e) => setNewSeats(e.target.value)} />
+            </label>
+          </div>
+          <button className="btn-primary w-full">Agregar mesa</button>
+        </form>
+      </Modal>
     </div>
   );
 }

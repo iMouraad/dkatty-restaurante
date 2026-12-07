@@ -1,45 +1,66 @@
 "use client";
 
+import {
+  BeerBottle,
+  Bird,
+  BowlFood,
+  BowlSteam,
+  Bread,
+  Cake,
+  Coffee,
+  Drop,
+  Egg,
+  Fish,
+  Flame,
+  ForkKnife,
+  Grains,
+  IceCream,
+  Leaf,
+  OrangeSlice,
+  Shrimp,
+  type Icon,
+} from "@phosphor-icons/react";
+import { createElement } from "react";
 import type { Product } from "@/lib/types";
 
-const EMOJI: [RegExp, string][] = [
-  [/concha/i, "🦪"],
-  [/camar[oó]n|marinero|ceviche|marisc/i, "🍤"],
-  [/tilapia|pescado|corvina/i, "🐟"],
-  [/huevo|bol[oó]n|tigrillo/i, "🍳"],
-  [/asado|churrasco|carne|lomo|parrill|chuleta|costilla|bistec|ubre|longaniza|chancho/i, "🥩"],
-  [/pollo|alitas|gallina|pato|pechuga/i, "🍗"],
-  [/encebollado|caldo|sopa|locro|sancocho|guatita|encocado|bandera/i, "🍲"],
-  [/empanada/i, "🥟"],
-  [/bol[oó]n|verde|maduro|patac[oó]n/i, "🍌"],
-  [/arroz|chaulafan|men[eu]stra/i, "🍛"],
-  [/cola|gaseosa|soda/i, "🥤"],
-  [/jugo|batido|limonada/i, "🧃"],
-  [/agua/i, "💧"],
-  [/cerveza/i, "🍺"],
-  [/caf[eé]/i, "☕"],
-  [/flan/i, "🍮"],
-  [/helado/i, "🍨"],
-  [/torta|pastel|postre/i, "🍰"],
+// Dibujo según el nombre del plato, en el mismo trazo que el resto de íconos (sin emojis)
+const ICONS: [RegExp, Icon][] = [
+  [/concha|camar[oó]n|marinero|ceviche|marisc/i, Shrimp],
+  [/tilapia|pescado|corvina/i, Fish],
+  [/huevo|bol[oó]n|tigrillo/i, Egg],
+  [/asado|churrasco|carne|lomo|parrill|chuleta|costilla|bistec|ubre|longaniza|chancho/i, Flame],
+  [/pollo|alitas|gallina|pato|pechuga/i, Bird],
+  [/encebollado|caldo|sopa|locro|sancocho|guatita|encocado/i, BowlSteam],
+  [/empanada/i, Bread],
+  [/verde|maduro|patac[oó]n/i, Leaf],
+  [/arroz|chaulafan|men[eu]stra/i, Grains],
+  [/jugo|batido|limonada|naranj/i, OrangeSlice],
+  [/agua|cola|gaseosa|soda/i, Drop],
+  [/cerveza/i, BeerBottle],
+  [/caf[eé]/i, Coffee],
+  [/helado/i, IceCream],
+  [/flan|torta|pastel|postre/i, Cake],
+  [/bandera|almuerzo|seco/i, BowlFood],
 ];
 
-function emojiFor(name: string) {
-  return EMOJI.find(([re]) => re.test(name))?.[1] ?? "🍽️";
+function iconFor(name: string): Icon {
+  return ICONS.find(([re]) => re.test(name))?.[1] ?? ForkKnife;
 }
 
 /**
- * Foto del producto. Si todavía no tiene foto, muestra un fondo de color con un dibujo
+ * Foto del producto. Si todavía no tiene foto, muestra un fondo de madera con un dibujo
  * para que la carta no se vea vacía mientras se suben las fotos reales.
  */
 export function ProductPhoto({
   product,
   className = "",
-  emojiSize = "text-5xl",
+  iconSize = "text-5xl",
   tone = "light",
 }: {
   product: Pick<Product, "name" | "image_url">;
   className?: string;
-  emojiSize?: string;
+  /** Tamaño del dibujo, como clase de texto (el ícono mide 1em) */
+  iconSize?: string;
   tone?: "light" | "dark";
 }) {
   if (product.image_url)
@@ -49,13 +70,11 @@ export function ProductPhoto({
     );
   return (
     <div
-      className={`flex items-center justify-center ${tone === "dark" ? "bg-raised" : "bg-brand-100"} ${className}`}
+      className={`flex items-center justify-center ${tone === "dark" ? "bg-raised text-wood" : "bg-cream text-wood"} ${className}`}
       role="img"
       aria-label={`${product.name} (sin foto)`}
     >
-      <span className={`${emojiSize} drop-shadow-sm`} aria-hidden>
-        {emojiFor(product.name)}
-      </span>
+      {createElement(iconFor(product.name), { size: "1em", weight: "duotone", className: iconSize, "aria-hidden": true })}
     </div>
   );
 }

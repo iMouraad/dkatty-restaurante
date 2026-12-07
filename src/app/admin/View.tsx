@@ -69,36 +69,41 @@ export default function AdminResumen() {
         />
       </section>
 
-      <SalesChart />
+      {/* En pantallas anchas el gráfico va a la izquierda y las dos listas a la derecha */}
+      <div className="grid items-start gap-6 2xl:grid-cols-3">
+        <div className="min-w-0 2xl:col-span-2">
+          <SalesChart />
+        </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-3xl bg-panel p-4 ring-1 ring-line lg:p-6">
-          <h2 className="heading-6 mb-2">Hoy por forma de pago</h2>
-          <ul className="divide-y divide-line">
-            {byMethod.map(({ m, total: t }) => (
-              <li key={m} className="body-6 flex justify-between py-3 text-white/70">
-                <span>{PAYMENT_LABEL[m]}</span>
-                <span className="body-5 tabular-nums text-white">{money(t)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="rounded-3xl bg-panel p-4 ring-1 ring-line lg:p-6">
-          <h2 className="heading-6 mb-2">Lo más vendido hoy</h2>
-          {top.length === 0 ? (
-            <p className="body-6 py-3 text-white/50">Aún no hay ventas cobradas hoy.</p>
-          ) : (
+        <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-1">
+          <section className="rounded-3xl bg-panel p-4 ring-1 ring-line lg:p-6">
+            <h2 className="heading-6 mb-2">Hoy por forma de pago</h2>
             <ul className="divide-y divide-line">
-              {top.map(([name, v]) => (
-                <li key={name} className="body-6 flex items-center gap-3 py-3 text-white/70">
-                  <span className="min-w-0 flex-1 truncate text-white">{name}</span>
-                  <span className="tabular-nums">x{v.qty}</span>
-                  <span className="body-5 w-20 text-right tabular-nums text-white">{money(v.total)}</span>
+              {byMethod.map(({ m, total: t }) => (
+                <li key={m} className="body-6 flex justify-between py-3 text-white/70">
+                  <span>{PAYMENT_LABEL[m]}</span>
+                  <span className="body-5 tabular-nums text-white">{money(t)}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </section>
+          <section className="rounded-3xl bg-panel p-4 ring-1 ring-line lg:p-6">
+            <h2 className="heading-6 mb-2">Lo más vendido hoy</h2>
+            {top.length === 0 ? (
+              <p className="body-6 py-3 text-white/50">Aún no hay ventas cobradas hoy.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {top.map(([name, v]) => (
+                  <li key={name} className="body-6 flex items-center gap-3 py-3 text-white/70">
+                    <span className="min-w-0 flex-1 truncate text-white">{name}</span>
+                    <span className="tabular-nums">x{v.qty}</span>
+                    <span className="body-5 w-20 text-right tabular-nums text-white">{money(v.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );
@@ -107,7 +112,7 @@ export default function AdminResumen() {
 function Stat({ label, value, hint, strong }: { label: string; value: string; hint?: string; strong?: boolean }) {
   return (
     <div className={`rounded-3xl p-4 ring-1 lg:p-6 ${strong ? "bg-brand-500 ring-brand-500" : "bg-panel ring-line"}`}>
-      <div className={`caption-2 ${strong ? "text-white/80" : "text-white/50"}`}>{label}</div>
+      <div className={`caption-2 ${strong ? "text-white" : "text-white/50"}`}>{label}</div>
       <div className="heading-5 mt-1 tabular-nums">{value}</div>
       {hint && <div className="caption-5 mt-1 text-white/50">{hint}</div>}
     </div>

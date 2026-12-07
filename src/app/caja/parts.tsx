@@ -82,7 +82,7 @@ export function MoneyInput({
     <label className="block">
       <span className="caption-1 text-white/70">{label}</span>
       <span className="mt-2 flex items-center gap-2 rounded-xl bg-raised px-4 focus-within:ring-2 focus-within:ring-brand-500">
-        <span className={`${big ? "heading-5" : "title-2"} text-white/40`}>
+        <span className={`${big ? "heading-5" : "title-2"} text-white/60`}>
           $
         </span>
         <input

@@ -131,7 +131,7 @@ export function SalesChart() {
                 onChange={(e) => e.target.value && setFrom(e.target.value)}
                 className="caption-2 rounded-xl bg-raised px-3 py-2 text-white ring-1 ring-line outline-none focus:ring-2 focus:ring-brand-500"
               />
-              <span className="caption-2 text-white/40">a</span>
+              <span className="caption-2 text-white/60">a</span>
               <input
                 type="date"
                 aria-label="Hasta"
@@ -179,7 +179,7 @@ export function SalesChart() {
           <button
             type="button"
             onClick={() => setShowTable(!showTable)}
-            className="focus-ring caption-1 rounded-lg px-2 py-1 text-white/60 transition duration-300 ease-soft hover:bg-raised hover:text-white"
+            className="min-h-11 lg:min-h-9 focus-ring caption-1 rounded-lg px-2 py-1 text-white/60 transition duration-300 ease-soft hover:bg-raised hover:text-white"
             aria-expanded={showTable}
           >
             {showTable ? "Ocultar tabla" : "Ver los números en tabla"}
@@ -218,7 +218,7 @@ function Tile({ label, value, hint, icon }: { label: string; value: string; hint
         {label}
       </p>
       <p className="heading-6 mt-1 tabular-nums">{value}</p>
-      {hint && <p className="caption-5 mt-1 text-white/40 first-letter:uppercase">{hint}</p>}
+      {hint && <p className="caption-5 mt-1 text-white/60 first-letter:uppercase">{hint}</p>}
     </div>
   );
 }
@@ -281,11 +281,11 @@ function LineChart({ days, bestKey, worstKey }: { days: Day[]; bestKey?: string;
           ) : null,
         )}
 
-        <path d={path} fill="none" stroke="#e0304a" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="var(--color-brand-500)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
 
         {showDots &&
           days.map((d, i) => (
-            <circle key={d.key} cx={x(i)} cy={y(d.total)} r={4} fill="#e0304a" stroke="#221d15" strokeWidth={2} />
+            <circle key={d.key} cx={x(i)} cy={y(d.total)} r={4} fill="var(--color-brand-500)" stroke="#221d15" strokeWidth={2} />
           ))}
 
         {/* Marcas del mejor y del peor día */}
@@ -308,7 +308,7 @@ function LineChart({ days, bestKey, worstKey }: { days: Day[]; bestKey?: string;
         {h && hover !== null && (
           <g pointerEvents="none">
             <line x1={x(hover)} x2={x(hover)} y1={pad.top} y2={pad.top + innerH} stroke="rgba(255,255,255,0.3)" strokeDasharray="4 4" />
-            <circle cx={x(hover)} cy={y(h.total)} r={6} fill="#e0304a" stroke="#ffffff" strokeWidth={2} />
+            <circle cx={x(hover)} cy={y(h.total)} r={6} fill="var(--color-brand-500)" stroke="#ffffff" strokeWidth={2} />
           </g>
         )}
 

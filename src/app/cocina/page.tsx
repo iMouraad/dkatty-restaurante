@@ -1,15 +1,17 @@
 "use client";
 
-import { ArrowCounterClockwise, Bag, Check, CookingPot, Note } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Bag, Check, CookingPot, Note, Prohibit } from "@phosphor-icons/react";
 import { useCallback, useRef, useState } from "react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
 import { clock, minutesSince } from "@/lib/format";
 import { beep } from "@/lib/sound";
+import { useOptions, type OptionsData } from "@/lib/options";
 import type { Order, OrderItem, OrderStatus } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { Flash } from "@/components/ui";
+import { Sheet } from "@/components/carta/Sheet";
 import { StaffLoading } from "@/components/staff";
 
 /** A partir de estos minutos el tiempo se pinta en ámbar y luego en rojo */
@@ -24,7 +26,7 @@ const COLUMNS: { status: OrderStatus; title: string; empty: string }[] = [
 
 /** Solo el reloj y el borde cambian de color: el resto de la comanda queda tranquilo */
 function urgency(o: Order, mins: number) {
-  if (o.status === "listo") return { time: "bg-emerald-500/15 text-emerald-300", ring: "ring-line" };
+  if (o.status === "listo") return { time: "bg-emerald-500/15 text-emerald-200", ring: "ring-line" };
   if (mins >= LATE_MINUTES) return { time: "bg-red-500 text-white", ring: "ring-red-500/70" };
   if (mins >= WARN_MINUTES) return { time: "bg-amber-400 text-night", ring: "ring-amber-400/50" };
   return { time: "bg-white/10 text-white/80", ring: "ring-line" };
@@ -41,6 +43,8 @@ export default function CocinaPage() {
   const [col, setCol] = useState<OrderStatus>("nuevo");
   const seen = useRef<Set<number> | null>(null);
   const picked = useRef(false);
+  const { data: options, reload: reloadOptions } = useOptions(!!profile);
+  const [soldOutOpen, setSoldOutOpen] = useState(false);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -73,15 +77,25 @@ export default function CocinaPage() {
     void load();
   }
 
+  async function setAvailable(id: string, available: boolean, name: string) {
+    const { error } = await supabase.rpc("set_option_available", { p_option_id: id, p_available: available });
+    if (error) show(errorText(error), "error");
+    else show(available ? `${name}: hay de nuevo` : `${name}: se acabó. Los meseros ya no la pueden pedir`);
+    void reloadOptions();
+  }
+
   if (!profile) return <StaffLoading />;
 
-  // Cuántos de cada plato hay que sacar en total, para cocinarlos juntos
+  const soldOut = options.options.filter((o) => !o.available).length;
+
+  // Cuántos de cada plato hay que sacar en total, para cocinarlos juntos (separado por presa)
   const totals = new Map<string, { item: OrderItem; qty: number }>();
   for (const o of orders ?? [])
     if (o.status !== "listo")
       for (const i of o.order_items ?? []) {
-        const t = totals.get(i.product_name);
-        totals.set(i.product_name, { item: t?.item ?? i, qty: (t?.qty ?? 0) + i.quantity });
+        const k = `${i.product_name}|${i.options_label ?? ""}`;
+        const t = totals.get(k);
+        totals.set(k, { item: t?.item ?? i, qty: (t?.qty ?? 0) + i.quantity });
       }
   const totalList = [...totals.values()].sort((a, b) => b.qty - a.qty);
 
@@ -116,6 +130,18 @@ export default function CocinaPage() {
           })}
         </div>
 
+        {options.groups.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setSoldOutOpen(true)}
+            className="focus-ring button-sm flex min-h-11 items-center gap-2 rounded-full bg-panel px-4 py-2 ring-1 ring-line transition duration-300 ease-soft hover:bg-raised active:scale-[0.98]"
+          >
+            <Prohibit size={18} weight="bold" aria-hidden />
+            Presas y extras que se acabaron
+            {soldOut > 0 && <span className="caption-3 rounded-full bg-red-500 px-2 tabular-nums text-white">{soldOut}</span>}
+          </button>
+        )}
+
         {totalList.length > 0 && (
           <section aria-labelledby="por-sacar">
             <h2 id="por-sacar" className="caption-4 mb-2 text-white/50">
@@ -123,9 +149,15 @@ export default function CocinaPage() {
             </h2>
             <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
               {totalList.map(({ item, qty }) => (
-                <li key={item.product_name} className="flex shrink-0 items-center gap-2 rounded-full bg-panel py-1 pl-1 pr-3">
-                  <ProductPhoto product={photoOf(item)} tone="dark" className="h-8 w-8 rounded-full" emojiSize="text-base" />
-                  <span className="body-5">{item.product_name}</span>
+                <li
+                  key={`${item.product_name}|${item.options_label ?? ""}`}
+                  className="flex shrink-0 items-center gap-2 rounded-full bg-panel py-1 pl-1 pr-3"
+                >
+                  <ProductPhoto product={photoOf(item)} tone="dark" className="h-8 w-8 rounded-full" iconSize="text-base" />
+                  <span className="body-5">
+                    {item.product_name}
+                    {item.options_label && <span className="text-cream"> · {item.options_label}</span>}
+                  </span>
                   <span className="body-4 tabular-nums text-brand-500">{qty}</span>
                 </li>
               ))}
@@ -152,7 +184,7 @@ export default function CocinaPage() {
                 </h2>
                 <div className="space-y-3">
                   {list.length === 0 && (
-                    <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-line py-12 text-white/40">
+                    <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-line py-12 text-white/60">
                       <CookingPot size={28} weight="light" aria-hidden />
                       <p className="body-6">{c.empty}</p>
                     </div>
@@ -166,6 +198,43 @@ export default function CocinaPage() {
           })}
         </main>
       )}
+
+      <Sheet open={soldOutOpen} onClose={() => setSoldOutOpen(false)} title="¿Qué se acabó?">
+        <SoldOutList options={options} onSet={setAvailable} />
+      </Sheet>
+    </div>
+  );
+}
+
+/** Lista de presas y extras para marcar con un toque lo que se acabó */
+function SoldOutList({ options, onSet }: { options: OptionsData; onSet: (id: string, available: boolean, name: string) => void }) {
+  return (
+    <div className="space-y-6">
+      <p className="body-6 text-white/60">Lo que marques aquí deja de salir en el celular de los meseros al momento.</p>
+      {options.groups.map((g) => (
+        <section key={g.id}>
+          <h3 className="title-3 mb-2">{g.name}</h3>
+          <ul className="grid grid-cols-2 gap-2">
+            {options.options
+              .filter((o) => o.group_id === g.id)
+              .map((o) => (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    aria-pressed={!o.available}
+                    onClick={() => onSet(o.id, !o.available, o.name)}
+                    className={`focus-ring flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left ring-1 transition duration-300 ease-soft active:scale-[0.98] ${
+                      o.available ? "bg-raised ring-line hover:bg-line" : "bg-red-500/15 text-red-200 ring-red-500/40"
+                    }`}
+                  >
+                    <span className={`body-2 ${o.available ? "" : "line-through"}`}>{o.name}</span>
+                    <span className="caption-3 shrink-0">{o.available ? "Hay" : "Se acabó"}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
@@ -192,9 +261,10 @@ function Ticket({ order: o, now, busy, onMove }: { order: Order; now: number; bu
       <ul className="mt-4 space-y-3">
         {items.map((i) => (
           <li key={i.id} className="flex items-center gap-3">
-            <ProductPhoto product={photoOf(i)} tone="dark" className="h-14 w-14 shrink-0 rounded-lg" emojiSize="text-2xl" />
+            <ProductPhoto product={photoOf(i)} tone="dark" className="h-14 w-14 shrink-0 rounded-lg" iconSize="text-2xl" />
             <div className="min-w-0 flex-1">
               <p className="title-2">{i.product_name}</p>
+              {i.options_label && <p className="body-1 text-cream">{i.options_label}</p>}
               {i.to_go && (
                 <p className="caption-4 mt-1 flex items-center gap-1 text-sky-300">
                   <Bag size={12} weight="bold" aria-hidden /> Para llevar
@@ -203,7 +273,7 @@ function Ticket({ order: o, now, busy, onMove }: { order: Order; now: number; bu
               {i.notes && <p className="caption-5 mt-1 text-amber-200">{i.notes}</p>}
             </div>
             <span className="heading-5 shrink-0 tabular-nums" aria-label={`${i.quantity} unidades`}>
-              <span className="body-6 text-white/40">x</span>
+              <span className="body-6 text-white/60">x</span>
               {i.quantity}
             </span>
           </li>

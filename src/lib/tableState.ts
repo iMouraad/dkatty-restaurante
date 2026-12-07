@@ -37,5 +37,5 @@ export const TABLE_STATE: Record<TableState, { label: string; card: string; text
   cocina: { label: "En cocina", card: "bg-orange-500", text: "text-white/90", number: "text-white" },
   ocupada: { label: "Comiendo", card: "bg-sky-600", text: "text-white/90", number: "text-white" },
   pagada: { label: "Pagada, por limpiar", card: "bg-violet-600", text: "text-white/90", number: "text-white" },
-  libre: { label: "Libre", card: "bg-panel ring-1 ring-line", text: "text-white/40", number: "text-white/40" },
+  libre: { label: "Libre", card: "bg-panel ring-1 ring-line", text: "text-white/60", number: "text-white/60" },
 };

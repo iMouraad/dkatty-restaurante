@@ -3,10 +3,12 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { money } from "@/lib/format";
+import { EMPTY_OPTIONS, groupsFor, hasOptions, type OptionsData } from "@/lib/options";
 import type { Cart, Category, Product } from "@/lib/types";
 import { ProductPhoto } from "./ProductPhoto";
 import { DishSheet } from "./carta/DishSheet";
-import { cartKey } from "./OrderTicket";
+import { OptionChooser } from "./OptionChooser";
+import { cartKey, productOfKey } from "./OrderTicket";
 
 /**
  * Carta del mesero para tomar el pedido: se toca un plato para sumarlo.
@@ -17,11 +19,14 @@ export function MenuPicker({
   products,
   cart,
   onChange,
+  options = EMPTY_OPTIONS,
 }: {
   categories: Category[];
   products: Product[];
   cart: Cart;
   onChange: (key: string, delta: number) => void;
+  /** Presas y extras: los platos que los llevan abren una ventana para elegir */
+  options?: OptionsData;
 }) {
   const visibleCats = useMemo(
     () => categories.filter((c) => c.active && products.some((p) => p.category_id === c.id && p.available)),
@@ -29,11 +34,22 @@ export function MenuPicker({
   );
   const [selected, setSelected] = useState<string | "todo">("todo");
   const [detail, setDetail] = useState<Product | null>(null);
+  const [choosing, setChoosing] = useState<{ product: Product; qty: number } | null>(null);
 
   const shownCats = selected === "todo" ? visibleCats : visibleCats.filter((c) => c.id === selected);
-  const qtyOf = (id: string) => (cart[cartKey(id)] ?? 0) + (cart[cartKey(id, true)] ?? 0);
-  // Al restar desde la carta se quita primero lo de comer aquí y luego lo de llevar
-  const remove = (id: string) => onChange(cart[cartKey(id)] ? cartKey(id) : cartKey(id, true), -1);
+  const keysOf = (id: string) => Object.keys(cart).filter((k) => productOfKey(k) === id && cart[k] > 0);
+  const qtyOf = (id: string) => keysOf(id).reduce((s, k) => s + cart[k], 0);
+  // Al restar desde la carta se quita lo último que se agregó de ese plato, primero lo de comer aquí
+  const remove = (id: string) => {
+    const keys = keysOf(id);
+    const here = keys.filter((k) => !k.endsWith(":llevar"));
+    onChange((here.length ? here : keys).at(-1)!, -1);
+  };
+  // Un plato con presa o extras pregunta antes de sumarse
+  const add = (p: Product, qty = 1) => {
+    if (hasOptions(p.id, options)) setChoosing({ product: p, qty });
+    else onChange(cartKey(p.id), qty);
+  };
 
   return (
     <div>
@@ -52,7 +68,7 @@ export function MenuPicker({
         {shownCats.map((cat) => (
           <section key={cat.id}>
             <h3 className="caption-3 mb-2 uppercase tracking-widest text-white/50">{cat.name}</h3>
-            <div className="grid gap-2 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {products
                 .filter((p) => p.category_id === cat.id && p.available)
                 .map((p) => {
@@ -70,16 +86,25 @@ export function MenuPicker({
                         className="focus-ring h-16 w-16 shrink-0 overflow-hidden rounded-lg"
                         aria-label={`Ver foto e ingredientes de ${p.name}`}
                       >
-                        <ProductPhoto product={p} tone="dark" className="h-full w-full" emojiSize="text-3xl" />
+                        <ProductPhoto product={p} tone="dark" className="h-full w-full" iconSize="text-3xl" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => onChange(cartKey(p.id), 1)}
+                        onClick={() => add(p)}
                         className="focus-ring min-w-0 flex-1 rounded-lg py-1 text-left"
                         aria-label={`Agregar ${p.name}`}
                       >
                         <span className="title-3 block truncate">{p.name}</span>
-                        <span className="body-4 block text-brand-500 tabular-nums">{money(p.price)}</span>
+                        <span className="body-4 block text-brand-500 tabular-nums">
+                          {money(p.price)}
+                          {hasOptions(p.id, options) && (
+                            <span className="caption-4 ml-2 text-cream">
+                              {groupsFor(p.id, options)
+                                .map((g) => g.name)
+                                .join(" · ")}
+                            </span>
+                          )}
+                        </span>
                       </button>
                       {qty > 0 ? (
                         <div className="flex shrink-0 items-center rounded-full bg-raised p-1 ring-1 ring-line">
@@ -87,14 +112,14 @@ export function MenuPicker({
                             <Minus size={16} weight="bold" aria-hidden />
                           </RoundBtn>
                           <span className="body-1 w-6 text-center tabular-nums">{qty}</span>
-                          <RoundBtn label={`Uno más de ${p.name}`} onClick={() => onChange(cartKey(p.id), 1)} accent>
+                          <RoundBtn label={`Uno más de ${p.name}`} onClick={() => add(p)} accent>
                             <Plus size={16} weight="bold" aria-hidden />
                           </RoundBtn>
                         </div>
                       ) : (
                         <button
                           type="button"
-                          onClick={() => onChange(cartKey(p.id), 1)}
+                          onClick={() => add(p)}
                           aria-label={`Agregar ${p.name}`}
                           className="focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 transition duration-300 ease-soft hover:bg-brand-600 active:scale-[0.98]"
                         >
@@ -115,8 +140,21 @@ export function MenuPicker({
           product={detail}
           onClose={() => setDetail(null)}
           onAdd={(qty) => {
-            onChange(cartKey(detail.id), qty);
             setDetail(null);
+            add(detail, qty);
+          }}
+        />
+      )}
+
+      {choosing && (
+        <OptionChooser
+          product={choosing.product}
+          groups={groupsFor(choosing.product.id, options)}
+          initialQty={choosing.qty}
+          onClose={() => setChoosing(null)}
+          onAdd={(ids, qty) => {
+            onChange(cartKey(choosing.product.id, false, ids), qty);
+            setChoosing(null);
           }}
         />
       )}
@@ -146,7 +184,7 @@ function RoundBtn({ onClick, children, label, accent = false }: { onClick: () =>
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`focus-ring flex h-8 w-8 items-center justify-center rounded-full transition duration-300 ease-soft hover:bg-line active:scale-[0.98] ${
+      className={`focus-ring flex h-10 w-10 items-center justify-center rounded-full transition duration-300 ease-soft hover:bg-line active:scale-[0.98] ${
         accent ? "text-brand-500" : ""
       }`}
     >

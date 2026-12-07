@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CashRegister, ChartLineUp, ForkKnife, QrCode, SignOut, Users } from "@phosphor-icons/react";
+import { ChartLineUp, ForkKnife, QrCode, SignOut, Users } from "@phosphor-icons/react";
 import { useStaff } from "@/lib/hooks";
 import { supabase } from "@/lib/supabase";
 import { Logo } from "@/components/Logo";
@@ -13,7 +13,6 @@ const TABS = [
   { href: "/admin/productos", label: "Carta", icon: ForkKnife },
   { href: "/admin/mesas", label: "Mesas y QR", icon: QrCode },
   { href: "/admin/usuarios", label: "Usuarios", icon: Users },
-  { href: "/caja", label: "Caja", icon: CashRegister },
 ];
 
 /** Panel del administrador: barra lateral en computadora y pestañas arriba en el celular. */
@@ -25,8 +24,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
+  // Fondo liso (sin la foto del local): aquí solo se leen datos
   return (
-    <div className="staff-app flex min-h-dvh flex-1 text-white">
+    <div className="staff-app flex min-h-dvh flex-1 bg-night text-white">
       {/* Barra lateral (computadora) */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-deep/90 p-4 ring-1 ring-line backdrop-blur-xl lg:flex print:hidden">
         <Link href="/admin" className="focus-ring mb-8 block rounded-lg px-2 pt-2">
@@ -99,7 +99,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="w-full flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
     </div>
   );

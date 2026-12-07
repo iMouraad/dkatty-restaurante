@@ -38,11 +38,13 @@ function buildLines(orders: Order[], payments: Payment[]): Line[] {
   for (const o of orders)
     for (const i of o.order_items ?? []) {
       const unit = toCents(i.unit_price);
-      const key = `${i.product_name}|${unit}|${i.to_go}`;
+      // Un seco con pierna y otro con ala son líneas distintas
+      const name = i.options_label ? `${i.product_name} · ${i.options_label}` : i.product_name;
+      const key = `${name}|${unit}|${i.to_go}`;
       const free = i.quantity - (paid.get(i.id) ?? 0);
       const line = map.get(key) ?? {
         key,
-        name: i.product_name,
+        name,
         toGo: i.to_go,
         unit,
         free: 0,
@@ -189,12 +191,12 @@ export function CobroSheet({
           </p>
           <p className="heading-2 tabular-nums">{usd(left)}</p>
           {paid > 0 && (
-            <p className="caption-5 mt-1 tabular-nums text-white/40">
+            <p className="caption-5 mt-1 tabular-nums text-white/60">
               Cuenta {usd(total)} · ya pagaron {usd(paid)}
             </p>
           )}
           {pending > 0 && (
-            <p className="caption-5 mt-2 text-white/40">
+            <p className="caption-5 mt-2 text-white/60">
               {pending === 1
                 ? "Hay 1 ronda sin entregar."
                 : `Hay ${pending} rondas sin entregar.`}{" "}
@@ -217,7 +219,7 @@ export function CobroSheet({
                     <Bank size={16} aria-hidden />
                   )}
                   <span className="tabular-nums">{usd(toCents(p.amount))}</span>
-                  <span className="caption-5 text-white/40">
+                  <span className="caption-5 text-white/60">
                     {clock(p.created_at)} · {people[p.created_by] ?? ""}
                   </span>
                   <button
@@ -278,7 +280,7 @@ export function CobroSheet({
                             {usd(l.unit)} · quedan {l.free - n}
                             {l.toGo && (
                               <span className="flex items-center gap-1 text-sky-300">
-                                <Bag size={12} aria-hidden /> llevar
+                                <Bag size={12} aria-hidden /> llevar, con tarrina
                               </span>
                             )}
                           </span>
@@ -303,7 +305,7 @@ export function CobroSheet({
                   })}
               </ul>
               {lines.some((l) => l.free === 0) && (
-                <p className="caption-5 text-white/40">
+                <p className="caption-5 text-white/60">
                   Ya pagado: {lines.filter((l) => l.free === 0).map((l) => l.name).join(", ")}
                 </p>
               )}

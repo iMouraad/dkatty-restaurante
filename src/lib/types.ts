@@ -6,6 +6,7 @@ export type PaymentMethod = "efectivo" | "tarjeta" | "transferencia";
 export interface Category {
   id: string;
   name: string;
+  image_url: string | null;
   sort_order: number;
   active: boolean;
 }
@@ -19,6 +20,32 @@ export interface Product {
   price: number;
   image_url: string | null;
   available: boolean;
+  sort_order: number;
+}
+
+/** Lo que se elige en un plato: "Presa de pollo" (una, obligatoria) o "Extras" (varios, opcional) */
+export interface OptionGroup {
+  id: string;
+  name: string;
+  required: boolean;
+  max_select: number;
+  sort_order: number;
+}
+
+export interface MenuOption {
+  id: string;
+  group_id: string;
+  name: string;
+  /** Recargo, p. ej. 1.00 por "Con moro" */
+  price_delta: number;
+  /** false cuando se acabó (por ejemplo, ya no hay piernas) */
+  available: boolean;
+  sort_order: number;
+}
+
+export interface ProductOptionGroup {
+  product_id: string;
+  group_id: string;
   sort_order: number;
 }
 
@@ -42,6 +69,12 @@ export interface OrderItem {
   subtotal: number;
   /** Se empaca para llevar (se cobra en la misma cuenta) */
   to_go: boolean;
+  to_go_fee: number;
+  /** Presas y extras elegidos, copiados al momento de la venta */
+  options: { group: string; name: string; price: number }[];
+  /** Lo elegido en una línea, p. ej. "Pierna · Con moro" */
+  options_label: string | null;
+  options_price: number;
   /** Foto del plato, cuando se pide junto con el producto */
   products?: { image_url: string | null } | null;
 }
@@ -82,7 +115,7 @@ export interface Profile {
   active: boolean;
 }
 
-/** clave -> cantidad. La clave es el id del producto, o "id:llevar" si es para llevar */
+/** clave -> cantidad. La clave es el id del producto, con "~opciones" si lleva presa o extras, y ":llevar" si es para llevar */
 export type Cart = Record<string, number>;
 
 export interface CashSession {

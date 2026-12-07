@@ -2,37 +2,62 @@
 
 import { Bag, Minus, Plus, Trash } from "@phosphor-icons/react";
 import { money } from "@/lib/format";
-import type { Cart, Product } from "@/lib/types";
+import type { Cart, MenuOption, Product } from "@/lib/types";
 
 const TO_GO = ":llevar";
+const OPTS = "~";
 
-/** Clave del carrito: el id del producto, con ":llevar" si se empaca para llevar. */
-export const cartKey = (productId: string, toGo = false) => (toGo ? productId + TO_GO : productId);
+/**
+ * Clave del carrito: el id del producto, con "~id1,id2" si lleva presa o extras
+ * y ":llevar" si se empaca para llevar. Así un seco con pierna y otro con ala son dos líneas.
+ */
+export const cartKey = (productId: string, toGo = false, optionIds: string[] = []) =>
+  productId + (optionIds.length ? OPTS + [...optionIds].sort().join(",") : "") + (toGo ? TO_GO : "");
 
-export type CartLine = { key: string; product: Product; quantity: number; toGo: boolean };
+/** Id del producto de una clave del carrito */
+export const productOfKey = (key: string) => key.replace(TO_GO, "").split(OPTS)[0];
 
-export function cartLines(cart: Cart, products: Product[]): CartLine[] {
+export type CartLine = { key: string; product: Product; quantity: number; toGo: boolean; options: MenuOption[] };
+
+export function cartLines(cart: Cart, products: Product[], allOptions: MenuOption[] = []): CartLine[] {
   return Object.entries(cart)
     .filter(([, q]) => q > 0)
     .map(([key, quantity]) => {
       const toGo = key.endsWith(TO_GO);
-      const id = toGo ? key.slice(0, -TO_GO.length) : key;
-      return { key, product: products.find((p) => p.id === id), quantity, toGo };
+      const [id, ids = ""] = (toGo ? key.slice(0, -TO_GO.length) : key).split(OPTS);
+      const options = ids
+        .split(",")
+        .filter(Boolean)
+        .map((oid) => allOptions.find((o) => o.id === oid))
+        .filter((o): o is MenuOption => !!o);
+      return { key, product: products.find((p) => p.id === id), quantity, toGo, options };
     })
     .filter((l): l is CartLine => !!l.product);
 }
 
-export function cartTotal(cart: Cart, products: Product[]) {
-  return cartLines(cart, products).reduce((s, l) => s + Number(l.product.price) * l.quantity, 0);
+/** Lo elegido en una línea, en palabras: "Pierna · Con moro" */
+export const optionsLabel = (options: MenuOption[]) => options.map((o) => o.name).join(" · ");
+
+/** Precio de una unidad: el del plato, más los extras, más la tarrina si es para llevar. */
+export const linePrice = (l: CartLine, toGoFee: number) =>
+  Number(l.product.price) + l.options.reduce((s, o) => s + Number(o.price_delta), 0) + (l.toGo ? toGoFee : 0);
+
+export function cartTotal(cart: Cart, products: Product[], toGoFee = 0, allOptions: MenuOption[] = []) {
+  return cartLines(cart, products, allOptions).reduce((s, l) => s + linePrice(l, toGoFee) * l.quantity, 0);
 }
 
 export function cartCount(cart: Cart) {
   return Object.values(cart).reduce((s, q) => s + q, 0);
 }
 
-/** Lo que se manda a la base de datos */
-export function cartItems(cart: Cart, products: Product[]) {
-  return cartLines(cart, products).map((l) => ({ product_id: l.product.id, quantity: l.quantity, to_go: l.toGo }));
+/** Lo que se manda a la base de datos (los precios los calcula la base) */
+export function cartItems(cart: Cart, products: Product[], allOptions: MenuOption[] = []) {
+  return cartLines(cart, products, allOptions).map((l) => ({
+    product_id: l.product.id,
+    quantity: l.quantity,
+    to_go: l.toGo,
+    options: l.options.map((o) => o.id),
+  }));
 }
 
 /** Resumen del pedido antes de enviarlo a cocina. Cada plato se puede marcar "para llevar". */
@@ -46,7 +71,12 @@ export function OrderTicket({
   onSubmit,
   onClear,
   sending,
+  toGoFee,
+  allOptions = [],
 }: {
+  toGoFee: number;
+  /** Presas y extras de la carta, para mostrar y sumar lo elegido */
+  allOptions?: MenuOption[];
   cart: Cart;
   products: Product[];
   notes: string;
@@ -57,8 +87,8 @@ export function OrderTicket({
   onClear: () => void;
   sending: boolean;
 }) {
-  const lines = cartLines(cart, products);
-  const total = cartTotal(cart, products);
+  const lines = cartLines(cart, products, allOptions);
+  const total = cartTotal(cart, products, toGoFee, allOptions);
 
   if (lines.length === 0) {
     return <p className="body-6 py-8 text-center text-white/60">Toca los platos de la carta para armar el pedido.</p>;
@@ -70,8 +100,17 @@ export function OrderTicket({
         {lines.map((l) => (
           <li key={l.key} className="rounded-2xl bg-raised p-3 ring-1 ring-line">
             <div className="flex items-start justify-between gap-3">
-              <span className="title-3 min-w-0">{l.product.name}</span>
-              <span className="body-4 shrink-0 tabular-nums">{money(Number(l.product.price) * l.quantity)}</span>
+              <span className="min-w-0">
+                <span className="title-3 block">{l.product.name}</span>
+                {l.options.length > 0 && <span className="body-5 block text-cream">{optionsLabel(l.options)}</span>}
+                {l.toGo && toGoFee > 0 && (
+                  <span className="caption-5 text-sky-300">
+                    Incluye tarrina de {money(toGoFee)}
+                    {l.quantity > 1 ? " cada uno" : ""}
+                  </span>
+                )}
+              </span>
+              <span className="body-4 shrink-0 tabular-nums">{money(linePrice(l, toGoFee) * l.quantity)}</span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center rounded-full bg-panel p-1 ring-1 ring-line">
@@ -102,7 +141,7 @@ export function OrderTicket({
                 }`}
               >
                 <Bag size={16} weight={l.toGo ? "fill" : "bold"} aria-hidden />
-                Para llevar
+                Para llevar{toGoFee > 0 ? ` +${money(toGoFee)}` : ""}
               </button>
             </div>
           </li>

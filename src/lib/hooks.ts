@@ -117,3 +117,22 @@ export function useFlash() {
   }, []);
   return { flash, show };
 }
+
+/** Lo que se cobra por la tarrina de cada plato para llevar (lo cambia el administrador). */
+export function useToGoFee(): number {
+  const [fee, setFee] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void supabase
+      .from("settings")
+      .select("to_go_fee")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive && data) setFee(Number(data.to_go_fee));
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return fee;
+}

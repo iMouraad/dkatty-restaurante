@@ -5,8 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Bag, CashRegister, Note, Receipt } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
-import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
+import { useFlash, useLiveRefresh, useNow, useStaff, useToGoFee } from "@/lib/hooks";
 import { clock, money, STATUS_LABEL } from "@/lib/format";
+import { useOptions } from "@/lib/options";
 import type { Cart, Category, DiningTable, Order, OrderStatus, Product, WaiterCall } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { CallAlert } from "@/components/CallAlert";
@@ -32,6 +33,8 @@ export function TableView() {
   const profile = useStaff(["mesero"]);
   const now = useNow();
   const { flash, show } = useFlash();
+  const toGoFee = useToGoFee();
+  const { data: options } = useOptions(!!profile);
 
   const [table, setTable] = useState<DiningTable | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -99,14 +102,14 @@ export function TableView() {
     setCart((c) => {
       const next = { ...c };
       delete next[l.key];
-      const target = cartKey(l.product.id, !l.toGo);
+      const target = cartKey(l.product.id, !l.toGo, l.options.map((o) => o.id));
       next[target] = Math.min(50, (next[target] ?? 0) + l.quantity);
       return next;
     });
 
   async function sendOrder() {
     setSending(true);
-    const { error } = await supabase.rpc("staff_create_order", { p_table_id: id, p_items: cartItems(cart, products), p_notes: notes });
+    const { error } = await supabase.rpc("staff_create_order", { p_table_id: id, p_items: cartItems(cart, products, options.options), p_notes: notes });
     setSending(false);
     if (error) {
       show(errorText(error), "error");
@@ -137,15 +140,22 @@ export function TableView() {
   if (!profile || !table) return <StaffLoading />;
 
   const count = cartCount(cart);
-  const draftTotal = cartTotal(cart, products);
+  const draftTotal = cartTotal(cart, products, toGoFee, options.options);
   const tableTotal = orders.reduce((s, o) => s + Number(o.total), 0);
 
   // La cuenta junta todo lo que pidió la mesa, sin importar en qué ronda se envió
-  const bill = new Map<string, { name: string; toGo: boolean; quantity: number; subtotal: number }>();
+  const bill = new Map<string, { name: string; label: string | null; toGo: boolean; quantity: number; subtotal: number; fee: number }>();
   for (const o of orders)
     for (const i of o.order_items ?? []) {
-      const k = `${i.product_name}|${i.to_go}|${i.unit_price}`;
-      const line = bill.get(k) ?? { name: i.product_name, toGo: i.to_go, quantity: 0, subtotal: 0 };
+      const k = `${i.product_name}|${i.options_label ?? ""}|${i.to_go}|${i.unit_price}`;
+      const line = bill.get(k) ?? {
+        name: i.product_name,
+        label: i.options_label,
+        toGo: i.to_go,
+        quantity: 0,
+        subtotal: 0,
+        fee: Number(i.to_go_fee ?? 0),
+      };
       line.quantity += i.quantity;
       line.subtotal += Number(i.subtotal);
       bill.set(k, line);
@@ -213,7 +223,7 @@ export function TableView() {
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-32 pt-4">
         {tab === "pedido" ? (
-          <MenuPicker categories={categories} products={products} cart={cart} onChange={change} />
+          <MenuPicker categories={categories} products={products} cart={cart} onChange={change} options={options} />
         ) : orders.length === 0 ? (
           <div className="rounded-3xl bg-panel p-6 text-center ring-1 ring-line">
             <Receipt size={32} weight="bold" className="mx-auto text-white/40" aria-hidden />
@@ -270,7 +280,10 @@ export function TableView() {
                     {o.order_items?.map((i) => (
                       <li key={i.id} className="body-6 flex items-center gap-2 text-white/80">
                         <span className="body-4 tabular-nums text-white">{i.quantity}×</span>
-                        <span className="min-w-0 flex-1">{i.product_name}</span>
+                        <span className="min-w-0 flex-1">
+                          {i.product_name}
+                          {i.options_label && <span className="text-cream"> · {i.options_label}</span>}
+                        </span>
                         {i.to_go && (
                           <span className="caption-3 flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-sky-300">
                             <Bag size={12} weight="bold" aria-hidden /> Llevar
@@ -342,6 +355,8 @@ export function TableView() {
             setTicketOpen(false);
           }}
           sending={sending}
+          toGoFee={toGoFee}
+          allOptions={options.options}
         />
       </Sheet>
 
@@ -349,14 +364,18 @@ export function TableView() {
   );
 }
 
-function BillList({ lines }: { lines: { name: string; quantity: number; subtotal: number }[] }) {
+function BillList({ lines }: { lines: { name: string; label: string | null; quantity: number; subtotal: number; fee: number }[] }) {
   if (lines.length === 0) return null;
   return (
     <ul className="space-y-2">
       {lines.map((l, i) => (
         <li key={`${l.name}-${i}`} className="body-3 flex items-baseline gap-2">
           <span className="body-1 w-8 shrink-0 tabular-nums">{l.quantity}×</span>
-          <span className="min-w-0 flex-1 text-white/80">{l.name}</span>
+          <span className="min-w-0 flex-1 text-white/80">
+            {l.name}
+            {l.label && <span className="caption-2 block text-cream">{l.label}</span>}
+            {l.fee > 0 && <span className="caption-5 block text-sky-300">Incluye tarrina de {money(l.fee)} c/u</span>}
+          </span>
           <span className="tabular-nums">{money(l.subtotal)}</span>
         </li>
       ))}

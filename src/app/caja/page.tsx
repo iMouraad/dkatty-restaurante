@@ -140,6 +140,7 @@ export default function CajaPage() {
       <Flash flash={flash} />
       <StaffHeader profile={profile} dark />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12 pt-2">
+        <h1 className="sr-only">Caja</h1>
         {data.session ? (
           <OpenCaja
             data={data}
@@ -218,7 +219,7 @@ function OpenCaja({
       <div className="pt-2">
         <p className="caption-4 text-white/50">Efectivo en caja</p>
         <p className="heading-3 tabular-nums">{usd(totals.expected)}</p>
-        <p className="caption-5 mt-1 tabular-nums text-white/40">
+        <p className="caption-5 mt-1 tabular-nums text-white/60">
           Ventas {usd(totals.cash + totals.transfer)} · Transferencias{" "}
           {usd(totals.transfer)}
         </p>
@@ -251,7 +252,7 @@ function OpenCaja({
 
       {tab === "cobrar" &&
         (accounts.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-16 text-center text-white/30">
+          <div className="flex flex-col items-center gap-2 py-16 text-center text-white/60">
             <Receipt size={28} weight="light" aria-hidden />
             <p className="body-6">No hay mesas por cobrar.</p>
           </div>
@@ -267,7 +268,7 @@ function OpenCaja({
                   <span className="min-w-0 flex-1">
                     <span className="title-1 block">Mesa {a.table.number}</span>
                     <span
-                      className={`caption-5 block ${a.asks ? "text-brand-500" : "text-white/40"}`}
+                      className={`caption-5 block ${a.asks ? "text-brand-500" : "text-white/60"}`}
                     >
                       {a.asks
                         ? "Pide la cuenta"

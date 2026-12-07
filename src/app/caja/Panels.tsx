@@ -276,7 +276,7 @@ export function Movimientos({
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                   m.kind === "retiro"
                     ? "bg-red-500/15 text-red-300"
-                    : "bg-emerald-500/15 text-emerald-300"
+                    : "bg-emerald-500/15 text-emerald-200"
                 }`}
               >
                 {m.kind === "retiro" ? (
@@ -392,7 +392,7 @@ export function Cierre({
           <span className="title-3">Debería haber en efectivo</span>
           <span className="heading-5 tabular-nums">{usd(totals.expected)}</span>
         </div>
-        <p className="caption-5 mt-3 text-white/40 tabular-nums">
+        <p className="caption-5 mt-3 text-white/60 tabular-nums">
           Transferencias de hoy: {usd(totals.transfer)} (no están en la caja)
         </p>
       </section>
@@ -544,7 +544,7 @@ function DenomList({
             <span className="body-2 w-16 tabular-nums">
               {d >= 100 ? `$${d / 100}` : `${d}¢`}
             </span>
-            <span className="caption-5 flex-1 text-right tabular-nums text-white/40">
+            <span className="caption-5 flex-1 text-right tabular-nums text-white/60">
               {usd(d * (values[d] ?? 0))}
             </span>
             <input

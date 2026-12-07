@@ -48,7 +48,7 @@ export function DishSheet({
       >
         <div className="flex-1 overflow-y-auto">
           <div className="relative">
-            <ProductPhoto product={p} tone="dark" className="aspect-square max-h-[460px] w-full" emojiSize="text-9xl" />
+            <ProductPhoto product={p} tone="dark" className="aspect-square max-h-[460px] w-full" iconSize="text-8xl" />
             <button
               type="button"
               onClick={onClose}

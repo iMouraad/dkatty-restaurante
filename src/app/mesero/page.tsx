@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { CookingPot, HandWaving, Receipt } from "@phosphor-icons/react";
+import { CaretRight, CookingPot, HandWaving, Receipt } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
 import { money, timeAgo } from "@/lib/format";
@@ -99,7 +99,7 @@ export default function MeseroPage() {
             {pending > 0 && <span className="caption-3 rounded-full bg-red-600 px-2 py-0.5 tabular-nums">{pending}</span>}
           </h1>
           {pending === 0 ? (
-            <p className="body-6 rounded-3xl border border-dashed border-line px-4 py-6 text-center text-white/40">
+            <p className="body-6 rounded-3xl border border-dashed border-line px-4 py-6 text-center text-white/60">
               Todo tranquilo. Aquí salen las mesas que te llaman y los pedidos listos.
             </p>
           ) : (
@@ -154,40 +154,40 @@ export default function MeseroPage() {
             Mesas
           </h2>
           {tables === null ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="aspect-square animate-pulse rounded-3xl bg-panel" />
+            <div className="space-y-2" aria-busy="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-16 animate-pulse rounded-2xl bg-panel" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="space-y-2">
               {tables.map((t) => {
                 const st = tableState(t.id, orders, calls, paidTables);
                 const s = TABLE_STATE[st];
                 const total = orders.filter((o) => o.table_id === t.id).reduce((a, o) => a + Number(o.total), 0);
-                const alert = st === "atencion" || st === "cuenta";
                 return (
-                  <Link
-                    key={t.id}
-                    href={`/mesero/mesa/${t.id}`}
-                    className={`focus-ring flex aspect-square flex-col justify-between rounded-3xl p-4 transition duration-300 ease-soft hover:brightness-110 active:scale-[0.98] ${s.card} ${
-                      alert ? "animate-shake" : ""
-                    }`}
-                  >
-                    <span className={`caption-3 flex items-center gap-2 ${s.text}`}>
-                      {st === "atencion" ? (
-                        <HandWaving size={14} weight="fill" className="animate-wave" aria-hidden />
-                      ) : st === "cuenta" ? (
-                        <Receipt size={14} weight="fill" className="animate-wave" aria-hidden />
-                      ) : null}
-                      {s.label}
-                    </span>
-                    <span className={`heading-1 tabular-nums ${s.number}`}>{t.number}</span>
-                    <span className={`caption-2 tabular-nums ${s.text}`}>{total > 0 ? money(total) : "Mesa"}</span>
-                  </Link>
+                  <li key={t.id}>
+                    <Link
+                      href={`/mesero/mesa/${t.id}`}
+                      aria-label={`Mesa ${t.number}, ${s.label}${total > 0 ? `, ${money(total)}` : ""}`}
+                      className={`focus-ring flex min-h-16 items-center gap-4 rounded-2xl px-4 py-2 transition duration-300 ease-soft hover:brightness-110 active:scale-[0.98] ${s.card}`}
+                    >
+                      <span className={`w-12 shrink-0 font-display text-5xl leading-none tabular-nums ${s.number}`}>{t.number}</span>
+                      <span className={`title-3 flex flex-1 items-center gap-2 ${st === "libre" ? s.text : s.number}`}>
+                        {st === "atencion" ? (
+                          <HandWaving size={18} weight="fill" className="animate-wave" aria-hidden />
+                        ) : st === "cuenta" ? (
+                          <Receipt size={18} weight="fill" className="animate-wave" aria-hidden />
+                        ) : null}
+                        {s.label}
+                      </span>
+                      {total > 0 && <span className={`title-3 tabular-nums ${s.number}`}>{money(total)}</span>}
+                      <CaretRight size={18} weight="bold" className={s.text} aria-hidden />
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </section>
       </main>
