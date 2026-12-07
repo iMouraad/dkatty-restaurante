@@ -28,6 +28,8 @@ export function OptionGroups({
 }) {
   const [draft, setDraft] = useState<GroupDraft | null>(null);
   const [adding, setAdding] = useState<Record<string, { name: string; price: string }>>({});
+  // La sopa y el segundo del día se cambian en "Almuerzo de hoy"
+  const groups = data.groups.filter((g) => !g.daily);
 
   async function run(promise: PromiseLike<{ error: unknown }>, ok: string) {
     const { error } = await promise;
@@ -44,7 +46,7 @@ export function OptionGroups({
     const ok = draft.id
       ? await run(supabase.from("option_groups").update(row).eq("id", draft.id), "Grupo actualizado")
       : await run(
-          supabase.from("option_groups").insert({ ...row, sort_order: data.groups.length + 1 }),
+          supabase.from("option_groups").insert({ ...row, sort_order: groups.length + 1 }),
           `Grupo "${row.name}" creado. Ahora agrégale opciones y elígelo en los platos que lo llevan`,
         );
     if (ok) setDraft(null);
@@ -95,13 +97,13 @@ export function OptionGroups({
         </button>
       </div>
 
-      {data.groups.length === 0 ? (
+      {groups.length === 0 ? (
         <p className="body-6 mt-4 rounded-xl border border-dashed border-line p-4 text-center text-white/60">
           Todavía no hay grupos. Crea uno, por ejemplo &quot;Presa de pollo&quot;.
         </p>
       ) : (
         <div className="mt-4 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {data.groups.map((g) => {
+          {groups.map((g) => {
             const opts = data.options.filter((o) => o.group_id === g.id);
             const used = data.links
               .filter((l) => l.group_id === g.id)

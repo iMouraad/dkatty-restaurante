@@ -6,7 +6,7 @@ import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff } from "@/lib/hooks";
 import { clock, minutesSince } from "@/lib/format";
 import { beep } from "@/lib/sound";
-import { useOptions, type OptionsData } from "@/lib/options";
+import { lunchOpen, useOptions, type OptionsData } from "@/lib/options";
 import type { Order, OrderItem, OrderStatus } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { ProductPhoto } from "@/components/ProductPhoto";
@@ -86,7 +86,9 @@ export default function CocinaPage() {
 
   if (!profile) return <StaffLoading />;
 
-  const soldOut = options.options.filter((o) => !o.available).length;
+  // La sopa y el segundo del día solo cuentan si ya se publicó el almuerzo de hoy
+  const liveGroups = options.groups.filter((g) => !g.daily || lunchOpen(options));
+  const soldOut = options.options.filter((o) => !o.available && liveGroups.some((g) => g.id === o.group_id)).length;
 
   // Cuántos de cada plato hay que sacar en total, para cocinarlos juntos (separado por presa)
   const totals = new Map<string, { item: OrderItem; qty: number }>();
@@ -130,7 +132,7 @@ export default function CocinaPage() {
           })}
         </div>
 
-        {options.groups.length > 0 && (
+        {liveGroups.length > 0 && (
           <button
             type="button"
             onClick={() => setSoldOutOpen(true)}
@@ -211,7 +213,7 @@ function SoldOutList({ options, onSet }: { options: OptionsData; onSet: (id: str
   return (
     <div className="space-y-6">
       <p className="body-6 text-white/60">Lo que marques aquí deja de salir en el celular de los meseros al momento.</p>
-      {options.groups.map((g) => (
+      {options.groups.filter((g) => !g.daily || lunchOpen(options)).map((g) => (
         <section key={g.id}>
           <h3 className="title-3 mb-2">{g.name}</h3>
           <ul className="grid grid-cols-2 gap-2">

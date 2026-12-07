@@ -30,6 +30,20 @@ export interface OptionGroup {
   required: boolean;
   max_select: number;
   sort_order: number;
+  /** Grupo del almuerzo del día ("Sopa de hoy"): sus opciones cambian cada día */
+  daily: boolean;
+}
+
+/** El almuerzo del día publicado y los platos y grupos que lo forman */
+export interface DailyLunch {
+  /** Día publicado (AAAA-MM-DD, hora de Ecuador). Otro día = no hay almuerzo todavía */
+  served_on: string | null;
+  published_at: string | null;
+  full_product: string | null;
+  soup_product: string | null;
+  main_product: string | null;
+  soup_group: string | null;
+  main_group: string | null;
 }
 
 export interface MenuOption {

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { money } from "@/lib/format";
-import { EMPTY_OPTIONS, groupsFor, hasOptions, type OptionsData } from "@/lib/options";
+import { EMPTY_OPTIONS, groupHint, groupsFor, hasOptions, onlyChoice, type OptionsData } from "@/lib/options";
 import type { Cart, Category, Product } from "@/lib/types";
 import { ProductPhoto } from "./ProductPhoto";
 import { DishSheet } from "./carta/DishSheet";
@@ -45,10 +45,13 @@ export function MenuPicker({
     const here = keys.filter((k) => !k.endsWith(":llevar"));
     onChange((here.length ? here : keys).at(-1)!, -1);
   };
-  // Un plato con presa o extras pregunta antes de sumarse
+  // Un plato con presa o extras pregunta antes de sumarse, salvo que no haya nada que
+  // elegir (una sola sopa y un solo segundo hoy): entonces se suma directo
   const add = (p: Product, qty = 1) => {
-    if (hasOptions(p.id, options)) setChoosing({ product: p, qty });
-    else onChange(cartKey(p.id), qty);
+    if (!hasOptions(p.id, options)) return onChange(cartKey(p.id), qty);
+    const only = onlyChoice(groupsFor(p.id, options));
+    if (only) onChange(cartKey(p.id, false, only), qty);
+    else setChoosing({ product: p, qty });
   };
 
   return (
@@ -99,9 +102,7 @@ export function MenuPicker({
                           {money(p.price)}
                           {hasOptions(p.id, options) && (
                             <span className="caption-4 ml-2 text-cream">
-                              {groupsFor(p.id, options)
-                                .map((g) => g.name)
-                                .join(" · ")}
+                              {groupsFor(p.id, options).map(groupHint).join(" · ")}
                             </span>
                           )}
                         </span>

@@ -2,16 +2,18 @@
 
 import { useCallback, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useLiveRefresh } from "@/lib/hooks";
+import { useFlash, useLiveRefresh } from "@/lib/hooks";
 import { money, PAYMENT_LABEL, startOfToday } from "@/lib/format";
 import type { Order, PaymentMethod } from "@/lib/types";
-import { Loading } from "@/components/ui";
+import { Flash, Loading } from "@/components/ui";
+import { LunchToday } from "@/components/LunchToday";
 import { SalesChart } from "./SalesChart";
 
 // Resumen del día y gráfico de ventas por fechas.
 export default function AdminResumen() {
   const [paid, setPaid] = useState<Order[] | null>(null);
   const [open, setOpen] = useState<Order[]>([]);
+  const { flash, show } = useFlash();
 
   const load = useCallback(async () => {
     const [p, o] = await Promise.all([
@@ -51,12 +53,15 @@ export default function AdminResumen() {
 
   return (
     <div className="space-y-6">
+      <Flash flash={flash} />
       <div>
         <h1 className="heading-5">Resumen</h1>
         <p className="body-6 mt-1 text-white/50 first-letter:uppercase">
           {new Date().toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long" })}
         </p>
       </div>
+
+      <LunchToday show={show} />
 
       <section aria-label="Hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Vendido hoy" value={money(total)} strong />

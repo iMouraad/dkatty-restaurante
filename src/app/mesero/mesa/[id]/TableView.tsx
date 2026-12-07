@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Bag, CashRegister, Note, Receipt } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
 import { useFlash, useLiveRefresh, useNow, useStaff, useToGoFee } from "@/lib/hooks";
 import { clock, money, STATUS_LABEL } from "@/lib/format";
-import { useOptions } from "@/lib/options";
+import { useOptions, withLunch } from "@/lib/options";
 import type { Cart, Category, DiningTable, Order, OrderStatus, Product, WaiterCall } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
 import { CallAlert } from "@/components/CallAlert";
@@ -38,7 +38,9 @@ export function TableView() {
 
   const [table, setTable] = useState<DiningTable | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [baseProducts, setProducts] = useState<Product[]>([]);
+  // El almuerzo del día aparece solo el día en que se publica, con su precio de hoy
+  const products = useMemo(() => withLunch(baseProducts, options), [baseProducts, options]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [calls, setCalls] = useState<WaiterCall[]>([]);
   const [cart, setCart] = useState<Cart>({});

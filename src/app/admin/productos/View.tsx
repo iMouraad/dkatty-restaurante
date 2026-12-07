@@ -67,6 +67,9 @@ export default function AdminProductos() {
   const [catOpen, setCatOpen] = useState(false);
   const { data: options, reload: reloadOptions } = useOptions();
   const groupsOf = (productId: string) => options.links.filter((l) => l.product_id === productId).map((l) => l.group_id);
+  // Los grupos del almuerzo ("Sopa de hoy") se manejan en "Almuerzo de hoy", no aquí
+  const pickableGroups = options.groups.filter((g) => !g.daily);
+  const pickableOf = (productId: string) => groupsOf(productId).filter((id) => pickableGroups.some((g) => g.id === id));
 
   const load = useCallback(async () => {
     const [c, p] = await Promise.all([
@@ -127,7 +130,7 @@ export default function AdminProductos() {
         id = data.id as string;
       }
       // Presas y extras del plato: se quitan los grupos desmarcados y se agregan los nuevos
-      const had = groupsOf(id);
+      const had = pickableOf(id);
       const removed = had.filter((g) => !draft.groups.includes(g));
       const added = draft.groups.filter((g) => !had.includes(g));
       if (removed.length) {
@@ -347,7 +350,7 @@ export default function AdminProductos() {
                       <button
                         type="button"
                         className="min-h-11 lg:min-h-9 btn-light px-3 py-1.5 text-sm"
-                        onClick={() => setDraft(draftFrom(p, groupsOf(p.id)))}
+                        onClick={() => setDraft(draftFrom(p, pickableOf(p.id)))}
                       >
                         Editar
                       </button>
@@ -472,11 +475,11 @@ export default function AdminProductos() {
                 </select>
               </label>
             </div>
-            {options.groups.length > 0 && (
+            {pickableGroups.length > 0 && (
               <fieldset>
                 <legend className="text-sm font-medium">Presas y extras que se eligen</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  {options.groups.map((g) => {
+                  {pickableGroups.map((g) => {
                     const on = draft.groups.includes(g.id);
                     return (
                       <label

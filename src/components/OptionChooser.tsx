@@ -24,7 +24,15 @@ export function OptionChooser({
   onClose: () => void;
   onAdd: (optionIds: string[], qty: number) => void;
 }) {
-  const [picked, setPicked] = useState<Record<string, string[]>>({});
+  // Si en un grupo obligatorio queda una sola opción, ya viene marcada
+  const [picked, setPicked] = useState<Record<string, string[]>>(() => {
+    const start: Record<string, string[]> = {};
+    for (const g of groups) {
+      const left = g.options.filter((o) => o.available);
+      if (g.required && left.length === 1) start[g.id] = [left[0].id];
+    }
+    return start;
+  });
   const [qty, setQty] = useState(initialQty);
 
   function toggle(g: GroupWithOptions, optionId: string) {
@@ -38,7 +46,8 @@ export function OptionChooser({
     });
   }
 
-  const ids = Object.values(picked).flat();
+  // En el orden del plato, no en el orden en que se tocaron
+  const ids = groups.flatMap((g) => g.options.filter((o) => picked[g.id]?.includes(o.id)).map((o) => o.id));
   const extra = groups.flatMap((g) => g.options).filter((o) => ids.includes(o.id)).reduce((s, o) => s + Number(o.price_delta), 0);
   const missing = groups.filter((g) => g.required && !(picked[g.id]?.length));
   const unit = Number(product.price) + extra;

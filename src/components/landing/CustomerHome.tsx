@@ -16,7 +16,7 @@ import { errorText, supabase } from "@/lib/supabase";
 import { money } from "@/lib/format";
 import type { CallType, Category, Product } from "@/lib/types";
 import { ingredientList } from "@/lib/photos";
-import { groupsFor, useOptions, type OptionsData } from "@/lib/options";
+import { groupsFor, useOptions, withLunch, type OptionsData } from "@/lib/options";
 import { Sheet } from "@/components/carta/Sheet";
 
 /** Foto del local. Cambiar por la foto de la fachada cuando llegue. */
@@ -102,7 +102,7 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const products = useMemo(() => data?.products ?? [], [data]);
+  const products = useMemo(() => withLunch(data?.products ?? [], options), [data, options]);
   const cats = useMemo(
     () => (data?.categories ?? []).filter((c) => products.some((p) => p.category_id === c.id)),
     [data, products],

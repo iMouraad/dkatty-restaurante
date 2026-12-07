@@ -13,6 +13,7 @@ import type {
   WaiterCall,
 } from "@/lib/types";
 import { StaffHeader } from "@/components/StaffHeader";
+import { LunchToday } from "@/components/LunchToday";
 import { Flash } from "@/components/ui";
 import { StaffLoading } from "@/components/staff";
 import { CobroSheet } from "./CobroSheet";
@@ -224,6 +225,8 @@ function OpenCaja({
           {usd(totals.transfer)}
         </p>
       </div>
+
+      <LunchToday show={show} />
 
       <Segmented
         label="Secciones de caja"

@@ -11,8 +11,9 @@ const OPTS = "~";
  * Clave del carrito: el id del producto, con "~id1,id2" si lleva presa o extras
  * y ":llevar" si se empaca para llevar. Así un seco con pierna y otro con ala son dos líneas.
  */
+/** Las opciones van en el orden del plato (primero la sopa, después el segundo), así la misma elección da la misma clave */
 export const cartKey = (productId: string, toGo = false, optionIds: string[] = []) =>
-  productId + (optionIds.length ? OPTS + [...optionIds].sort().join(",") : "") + (toGo ? TO_GO : "");
+  productId + (optionIds.length ? OPTS + optionIds.join(",") : "") + (toGo ? TO_GO : "");
 
 /** Id del producto de una clave del carrito */
 export const productOfKey = (key: string) => key.replace(TO_GO, "").split(OPTS)[0];
