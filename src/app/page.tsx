@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#131209" };
+export const viewport: Viewport = { themeColor: "#16261a" };
 
 // Inicio para el cliente. El personal entra por /login.
 export default function Home() {

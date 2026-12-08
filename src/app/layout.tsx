@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Geist, Geist_Mono } from "next/font/google";
+import { Bebas_Neue, Figtree, Geist, Geist_Mono, Young_Serif } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,6 +19,18 @@ const display = Bebas_Neue({
   subsets: ["latin"],
 });
 
+/** Carta del cliente: nombres de platos (serif cálida) y texto de lectura */
+const youngSerif = Young_Serif({
+  variable: "--font-young-serif",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const figtree = Figtree({
+  variable: "--font-figtree",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "D’Katty Restaurant",
   description: "Carta digital, pedidos a cocina y atención por mesa",
@@ -32,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
+    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${youngSerif.variable} ${figtree.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );

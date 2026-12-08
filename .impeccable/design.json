@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: D'Katty Restaurant",
+  "extensions": {
+    "colorMeta": {
+      "fronda": { "role": "neutral", "displayName": "Sombra de Fronda", "canonical": "#16261a", "tonalRamp": ["#0b140d", "#16261a", "#1e3323", "#2e4a34", "#466a4d", "#6a8f70", "#9db8a1", "#d4e2d5"] },
+      "fronda-alta": { "role": "neutral", "displayName": "Fronda Alta", "canonical": "#1e3323", "tonalRamp": ["#0f1b12", "#16261a", "#1e3323", "#2b4632", "#41644a", "#648a6c", "#98b59e", "#d2e1d4"] },
+      "hoja": { "role": "tertiary", "displayName": "Hoja al Sol", "canonical": "#a9c76a", "tonalRamp": ["#26300f", "#3d4d1c", "#57702c", "#759440", "#a9c76a", "#bfd78e", "#d6e6b5", "#eef5de"] },
+      "miel": { "role": "primary", "displayName": "Pino Miel", "canonical": "#d39a4f", "tonalRamp": ["#3a240b", "#5c3a14", "#83561f", "#ab7531", "#d39a4f", "#e2ae66", "#efcf9f", "#faeedc"] },
+      "miel-clara": { "role": "primary", "displayName": "Miel Clara", "canonical": "#e2ae66", "tonalRamp": ["#3d270c", "#613f16", "#8a5c22", "#b47e38", "#d39a4f", "#e2ae66", "#f0d3a6", "#fbf0df"] },
+      "terracota": { "role": "secondary", "displayName": "Terracota de Pared", "canonical": "#b5432c", "tonalRamp": ["#2e0f08", "#521c11", "#7a2a19", "#9a3622", "#b5432c", "#cf6c55", "#e6a797", "#f7ddd6"] },
+      "terracota-oscura": { "role": "secondary", "displayName": "Terracota Honda", "canonical": "#9a3622", "tonalRamp": ["#2a0d07", "#4a1910", "#6e2618", "#9a3622", "#b5432c", "#cc6a54", "#e4a595", "#f6dcd5"] },
+      "luz": { "role": "neutral", "displayName": "Luz de Patio", "canonical": "#fbf3e2", "tonalRamp": ["#3a342a", "#5e5647", "#857b67", "#aca18a", "#cfc5ae", "#e8dfca", "#f4ecd9", "#fbf3e2"] },
+      "night": { "role": "staff", "displayName": "Noche (personal)", "canonical": "#131209", "tonalRamp": ["#0a0905", "#131209", "#1a160f", "#2e271c", "#3b3225", "#5a4c38", "#8a775a", "#c9b896"] },
+      "deep": { "role": "staff", "displayName": "Madera Honda (personal)", "canonical": "#1a160f" },
+      "panel": { "role": "staff", "displayName": "Panel (personal)", "canonical": "#221d15e6" },
+      "raised": { "role": "staff", "displayName": "Relieve (personal)", "canonical": "#2e271c" },
+      "line": { "role": "staff", "displayName": "Línea (personal)", "canonical": "#3b3225" },
+      "wood": { "role": "staff", "displayName": "Madera (personal)", "canonical": "#a0743f" },
+      "cream": { "role": "staff", "displayName": "Crema (personal)", "canonical": "#f3e9d8" },
+      "brand-500": { "role": "staff", "displayName": "Rojo de Marca (personal)", "canonical": "#d42a43", "tonalRamp": ["#3d0a12", "#6b1220", "#94182b", "#bf2139", "#d42a43", "#e8667a", "#ffe1e5", "#fff1f2"] },
+      "brand-600": { "role": "staff", "displayName": "Rojo de Marca Hondo (personal)", "canonical": "#bf2139" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Young Serif)", "purpose": "Bienvenida, 'Nuestra carta' y nombre del plato en su pantalla." },
+      "headline": { "displayName": "Headline (Young Serif)", "purpose": "Nombre del tipo de comida en su tarjeta; cifra del chip de precio." },
+      "title": { "displayName": "Title (Young Serif)", "purpose": "Título del panel deslizable y del carrusel; precio del almuerzo." },
+      "body": { "displayName": "Body (Figtree)", "purpose": "Texto de bienvenida y lectura principal." },
+      "body-sm": { "displayName": "Body pequeño (Figtree)", "purpose": "Descripciones de plato, ayudas y texto secundario." },
+      "label": { "displayName": "Label (Figtree 600)", "purpose": "Texto de botones." },
+      "caption": { "displayName": "Caption (Figtree 600)", "purpose": "Número de mesa y nombres de grupo del almuerzo." },
+      "staff-display": { "displayName": "Display del personal (Bebas Neue)", "purpose": "Títulos grandes de las pantallas del personal; no se usa en la carta." },
+      "staff-body": { "displayName": "Texto del personal (Geist)", "purpose": "Fuente por defecto del body en las pantallas del personal." }
+    },
+    "shadows": [
+      { "name": "flote-boton", "value": "0 10px 30px -8px rgba(0,0,0,0.6)", "purpose": "Botón 'Desliza para ver la carta' sobre la foto." },
+      { "name": "flote-timbre", "value": "0 12px 32px -10px rgba(0,0,0,0.7)", "purpose": "Botón fijo del mesero." },
+      { "name": "flote-flecha", "value": "0 10px 28px -8px rgba(0,0,0,0.7)", "purpose": "Flechas del carrusel de platos." },
+      { "name": "flote-precio", "value": "0 10px 24px -8px rgba(0,0,0,0.7)", "purpose": "Chip de precio montado sobre el panel del plato." },
+      { "name": "peso-almuerzo", "value": "0 16px 40px -16px rgba(0,0,0,0.8)", "purpose": "Tarjeta del almuerzo de hoy." },
+      { "name": "aviso", "value": "0 10px 30px -10px rgba(0,0,0,0.7)", "purpose": "Aviso flotante de confirmación." },
+      { "name": "brillo-letrero", "value": "drop-shadow(0 0 2px rgb(255 220 160 / 0.9)) drop-shadow(0 0 22px rgb(233 170 80 / 0.55))", "purpose": "Filtro del logo encendido en la bienvenida (filter, no box-shadow)." }
+    ],
+    "motion": [
+      { "name": "ease-soft", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Curva única: desacelera hasta quedar en su sitio. Todas las transiciones." },
+      { "name": "transicion-estado", "value": "300ms ease-soft", "purpose": "Hover y presionado de botones (escala 0.98)." },
+      { "name": "transicion-tarjeta", "value": "500ms / 700ms ease-soft", "purpose": "Presionado de tarjetas (500ms) y zoom de 4% de la foto en hover (700ms)." },
+      { "name": "fade-up", "value": "500ms ease-soft, translateY(16px) a 0", "purpose": "Entrada del carrusel de platos; 800ms en la bienvenida." },
+      { "name": "encender", "value": "1.8s ease-soft", "purpose": "Logo que se enciende con parpadeo de letrero; el resto de la bienvenida entra escalonado de 900 a 1250ms." },
+      { "name": "deslizado", "value": "--deslizado 0..1, foto a -20% de X", "purpose": "Paralaje del patio al deslizar; espesa la sombra y apaga el sol." },
+      { "name": "sol", "value": "14s / 18s / 22s ease-soft alternate", "purpose": "Manchas de sol en soft-light que derivan sobre la bienvenida." },
+      { "name": "nudge", "value": "1.8s ease-soft infinite", "purpose": "Flecha del botón 'Desliza para ver la carta'." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "Sin paralaje, sin sol, sin nudge; letrero y entradas pasan a fundido de 300ms." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "contenedor-carta", "value": "32rem (max-w-lg)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón miel (avanzar)",
+      "kind": "button",
+      "refersTo": "button-miel",
+      "description": "Acción de avanzar: 'Desliza para ver la carta', 'Reintentar'.",
+      "html": "<button class=\"ds-btn-miel\">Desliza para ver la carta <svg width=\"20\" height=\"20\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></svg></button>",
+      "css": ".ds-btn-miel { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px 12px 24px; border: none; border-radius: 9999px; background: #d39a4f; color: #16261a; font-family: Figtree, system-ui, sans-serif; font-size: 1rem; font-weight: 600; box-shadow: 0 10px 30px -8px rgba(0,0,0,0.6); cursor: pointer; transition: background 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-miel:hover { background: #e2ae66; } .ds-btn-miel:active { transform: scale(0.98); } .ds-btn-miel:focus-visible { outline: none; box-shadow: 0 0 0 2px #16261a, 0 0 0 4px #d39a4f; }"
+    },
+    {
+      "name": "Botón del mesero",
+      "kind": "button",
+      "refersTo": "button-mesero",
+      "description": "Barra fija abajo para llamar al mesero o pedir la cuenta; pasa a hoja cuando está avisado.",
+      "html": "<button class=\"ds-btn-mesero\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,184H32a8,8,0,0,1-6.86-12.12C34.07,157,40,136.29,40,112a88,88,0,0,1,176,0c0,24.29,5.93,45,14.86,59.88A8,8,0,0,1,224,184ZM104,200a24,24,0,0,0,48,0Z\"/></svg>Llamar mesero</button> <button class=\"ds-btn-mesero is-avisado\">Mesero avisado</button>",
+      "css": ".ds-btn-mesero { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; width: 100%; max-width: 32rem; padding: 16px; border: none; border-radius: 9999px; background: #b5432c; color: #ffffff; font-family: Figtree, system-ui, sans-serif; font-size: 1rem; font-weight: 600; box-shadow: 0 12px 32px -10px rgba(0,0,0,0.7); cursor: pointer; transition: background 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-mesero:hover { background: #9a3622; } .ds-btn-mesero:active { transform: scale(0.98); } .ds-btn-mesero:focus-visible { outline: none; box-shadow: 0 0 0 2px #16261a, 0 0 0 4px #d39a4f; } .ds-btn-mesero.is-avisado { background: #a9c76a; color: #16261a; margin-top: 12px; }"
+    },
+    {
+      "name": "Flecha del carrusel",
+      "kind": "button",
+      "refersTo": "button-flecha",
+      "description": "Círculo de luz para pasar de plato; el izquierdo es la misma flecha volteada.",
+      "html": "<button class=\"ds-btn-flecha\" aria-label=\"Plato siguiente\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></svg></button>",
+      "css": ".ds-btn-flecha { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: none; border-radius: 9999px; background: rgba(251,243,226,0.95); color: #16261a; box-shadow: 0 10px 28px -8px rgba(0,0,0,0.7); cursor: pointer; transition: background 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-flecha:hover { background: #d39a4f; } .ds-btn-flecha:active { transform: scale(0.98); } .ds-btn-flecha:focus-visible { outline: none; box-shadow: 0 0 0 2px #16261a, 0 0 0 4px #d39a4f; }"
+    },
+    {
+      "name": "Chip de mesa",
+      "kind": "chip",
+      "refersTo": "chip-mesa",
+      "description": "Número de la mesa en la bienvenida.",
+      "html": "<span class=\"ds-chip-mesa\">Mesa 7</span>",
+      "css": ".ds-chip-mesa { display: inline-block; padding: 4px 12px; border-radius: 9999px; background: rgba(22,38,26,0.7); color: #d39a4f; box-shadow: inset 0 0 0 1px rgba(211,154,79,0.4); font-family: Figtree, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.025em; }"
+    },
+    {
+      "name": "Chip de precio",
+      "kind": "chip",
+      "refersTo": "chip-precio",
+      "description": "Precio del plato en madera miel, montado sobre el borde del panel.",
+      "html": "<span class=\"ds-chip-precio\">$6.50</span>",
+      "css": ".ds-chip-precio { display: inline-block; padding: 8px 16px; border-radius: 16px; background: #d39a4f; color: #16261a; font-family: 'Young Serif', Georgia, serif; font-size: 1.875rem; line-height: 1.2; font-variant-numeric: tabular-nums; box-shadow: 0 10px 24px -8px rgba(0,0,0,0.7); }"
+    },
+    {
+      "name": "Tarjeta de tipo de comida",
+      "kind": "card",
+      "refersTo": "card-categoria",
+      "description": "Foto (o follaje con el letrero apagado) bajo sombra de fronda, nombre en serif y 'desde $' en miel.",
+      "html": "<button class=\"ds-card-cat\"><span class=\"ds-card-cat-shade\"></span><span class=\"ds-card-cat-row\"><span class=\"ds-card-cat-text\"><span class=\"ds-card-cat-name\">Asados</span><span class=\"ds-card-cat-meta\">6 platos · desde <b>$5.00</b></span></span><span class=\"ds-card-cat-go\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/></svg></span></span></button>",
+      "css": ".ds-card-cat { position: relative; display: flex; align-items: flex-end; width: 100%; max-width: 32rem; height: 144px; overflow: hidden; border: none; border-radius: 24px; background: #1e3323; color: #fbf3e2; box-shadow: inset 0 0 0 1px rgba(251,243,226,0.1); text-align: left; cursor: pointer; transition: transform 500ms cubic-bezier(0.22,1,0.36,1); } .ds-card-cat:active { transform: scale(0.99); } .ds-card-cat:focus-visible { outline: none; box-shadow: 0 0 0 2px #16261a, 0 0 0 4px #d39a4f; } .ds-card-cat-shade { position: absolute; inset: 0; background: linear-gradient(to top, #16261a, rgba(22,38,26,0.55), rgba(22,38,26,0)); } .ds-card-cat-row { position: relative; display: flex; align-items: flex-end; gap: 12px; width: 100%; padding: 0 20px 16px; } .ds-card-cat-text { flex: 1; min-width: 0; } .ds-card-cat-name { display: block; font-family: 'Young Serif', Georgia, serif; font-size: 1.875rem; line-height: 1.25; } .ds-card-cat-meta { display: block; margin-top: 4px; font-family: Figtree, system-ui, sans-serif; font-size: 0.875rem; color: rgba(251,243,226,0.8); } .ds-card-cat-meta b { color: #d39a4f; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-card-cat-go { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 9999px; background: rgba(251,243,226,0.9); color: #16261a; transition: background 300ms cubic-bezier(0.22,1,0.36,1); } .ds-card-cat:hover .ds-card-cat-go { background: #d39a4f; }"
+    },
+    {
+      "name": "Tarjeta del almuerzo de hoy",
+      "kind": "card",
+      "refersTo": "card-almuerzo",
+      "description": "Primera de la lista: fondo miel entero, precio en chip fronda, sopa y segundo del día escritos.",
+      "html": "<button class=\"ds-card-alm\"><span class=\"ds-card-alm-head\"><span class=\"ds-card-alm-name\">Almuerzos</span><span class=\"ds-card-alm-price\">$3.50</span></span><span class=\"ds-card-alm-lines\"><span class=\"ds-card-alm-k\">Sopa</span><span class=\"ds-card-alm-v\">Locro de papa</span><span class=\"ds-card-alm-k\">Segundo</span><span class=\"ds-card-alm-v\">Seco de pollo o arroz con menestra</span></span><span class=\"ds-card-alm-foot\">Ver el almuerzo y 2 más</span></button>",
+      "css": ".ds-card-alm { display: block; width: 100%; max-width: 32rem; overflow: hidden; border: none; border-radius: 24px; background: #d39a4f; color: #16261a; text-align: left; font-family: Figtree, system-ui, sans-serif; box-shadow: 0 16px 40px -16px rgba(0,0,0,0.8); cursor: pointer; transition: transform 500ms cubic-bezier(0.22,1,0.36,1); } .ds-card-alm:active { transform: scale(0.99); } .ds-card-alm:focus-visible { outline: none; box-shadow: 0 0 0 2px #16261a, 0 0 0 4px #d39a4f; } .ds-card-alm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 20px 0; } .ds-card-alm-name { font-family: 'Young Serif', Georgia, serif; font-size: 1.875rem; line-height: 1.25; } .ds-card-alm-price { padding: 8px 12px; border-radius: 16px; background: #16261a; color: #d39a4f; font-family: 'Young Serif', Georgia, serif; font-size: 1.5rem; font-variant-numeric: tabular-nums; } .ds-card-alm-lines { display: block; margin-top: 16px; padding: 0 20px; } .ds-card-alm-k { display: block; margin-top: 8px; font-size: 0.75rem; font-weight: 600; color: rgba(22,38,26,0.75); } .ds-card-alm-v { display: block; font-size: 1rem; font-weight: 500; } .ds-card-alm-foot { display: block; margin-top: 20px; padding: 12px 20px; border-top: 1px solid rgba(22,38,26,0.15); font-size: 0.875rem; font-weight: 600; }"
+    },
+    {
+      "name": "Panel deslizable (tono carta)",
+      "kind": "custom",
+      "refersTo": "sheet-carta",
+      "description": "Sheet que sube desde abajo: '¿Qué necesitas?' con opciones de círculo terracota.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-sheet-handle\"></div><h2 class=\"ds-sheet-title\">¿Qué necesitas?</h2><button class=\"ds-sheet-opt\"><span class=\"ds-sheet-ico\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Z\"/></svg></span><span><span class=\"ds-sheet-opt-t\">Pedir la cuenta</span><span class=\"ds-sheet-opt-s\">El mesero te trae el total de la mesa</span></span></button></div>",
+      "css": ".ds-sheet { width: 100%; max-width: 32rem; padding: 24px; border-radius: 24px 24px 0 0; background: #1e3323; color: #fbf3e2; box-shadow: inset 0 0 0 1px rgba(251,243,226,0.1); font-family: Figtree, system-ui, sans-serif; } .ds-sheet-handle { width: 48px; height: 6px; margin: 0 auto 16px; border-radius: 9999px; background: rgba(251,243,226,0.2); } .ds-sheet-title { margin: 0 0 16px; font-family: 'Young Serif', Georgia, serif; font-size: 1.5rem; font-weight: 400; } .ds-sheet-opt { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 16px 0; border: none; border-radius: 12px; background: none; color: inherit; text-align: left; cursor: pointer; transition: transform 300ms cubic-bezier(0.22,1,0.36,1); } .ds-sheet-opt:active { transform: scale(0.98); } .ds-sheet-opt:focus-visible { outline: none; box-shadow: 0 0 0 2px #d39a4f; } .ds-sheet-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 9999px; background: rgba(181,67,44,0.9); color: #ffffff; } .ds-sheet-opt-t { display: block; font-size: 1.125rem; font-weight: 500; } .ds-sheet-opt-s { display: block; font-size: 0.875rem; color: rgba(251,243,226,0.7); }"
+    },
+    {
+      "name": "Panel del plato",
+      "kind": "card",
+      "refersTo": "panel-plato",
+      "description": "Información del plato bajo su foto: chip de precio, nombre en serif, opciones y 'Lleva:'.",
+      "html": "<div class=\"ds-plato\"><span class=\"ds-plato-precio\">$7.00</span><h3 class=\"ds-plato-name\">Seco de pollo</h3><p class=\"ds-plato-opt\"><b>Presa:</b> pierna, pospierna o ala</p><p class=\"ds-plato-desc\">Pregúntale al mesero cómo viene este plato.</p></div>",
+      "css": ".ds-plato { position: relative; max-width: 32rem; padding: 32px 24px; border-radius: 32px 32px 0 0; background: #16261a; color: #fbf3e2; box-shadow: inset 0 0 0 1px rgba(251,243,226,0.1); font-family: Figtree, system-ui, sans-serif; margin-top: 32px; } .ds-plato-precio { position: absolute; top: -24px; right: 24px; padding: 8px 16px; border-radius: 16px; background: #d39a4f; color: #16261a; font-family: 'Young Serif', Georgia, serif; font-size: 1.875rem; font-variant-numeric: tabular-nums; box-shadow: 0 10px 24px -8px rgba(0,0,0,0.7); } .ds-plato-name { margin: 0; padding-right: 96px; font-family: 'Young Serif', Georgia, serif; font-size: 2.25rem; font-weight: 400; line-height: 1.25; } .ds-plato-opt { margin: 8px 0 0; font-size: 0.875rem; color: rgba(251,243,226,0.85); } .ds-plato-opt b { color: #d39a4f; font-weight: 600; } .ds-plato-desc { margin: 12px 0 0; font-size: 0.875rem; color: rgba(251,243,226,0.7); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Bajo la pérgola",
+    "overview": "La carta del cliente es el patio de D'Katty puesto en el celular: una foto real del patio llena el fondo, la sombra del follaje la oscurece desde abajo para poder leer, y encima viven la madera de pino color miel y la terracota de las paredes pintadas. No es una app de delivery con tarjetas blancas ni el rústico oscuro de madera genérica; es un lugar al aire libre, verde y cálido, con comida casera a la vista.\n\nLa densidad es baja y táctil: un tipo de comida por tarjeta grande, un plato por pantalla, un solo botón fijo abajo para llamar al mesero. El nombre de cada plato va en una serif cálida en tipo oración; todo lo demás, lo que se lee, en una sans clara. La fotografía real (del patio y de los platos) es la superficie; los paneles son sombra de follaje sobre la foto. El movimiento es parte del lugar: el logo se enciende como el letrero de la entrada, la foto del patio se corre al deslizar como girar la cabeza, y pasan manchas de sol entre las hojas. Con movimiento reducido todo eso se apaga.\n\nLas pantallas del personal (mesero, cocina, caja, admin) usan otra paleta, más antigua y operativa: madera oscura, rojo de marca y Bebas Neue. Este documento la registra tal cual, como sistema aparte; no se mezcla con la carta ni se rediseña aquí.",
+    "keyCharacteristics": [
+      "Fondo de sombra de follaje (fronda), nunca negro ni crema.",
+      "Miel para precios y para la acción de avanzar; terracota solo para llamar al mesero; hoja solo para estados vivos.",
+      "Young Serif para nombres (de plato, de tipo de comida, de pantalla); Figtree para todo lo que se lee.",
+      "Fotografía real a sangre; paneles de follaje sobre la foto.",
+      "Curvas suaves de madera gastada (24px en tarjetas, píldoras en botones).",
+      "Movimiento ambiental con la curva ease-soft, apagado con prefers-reduced-motion."
+    ],
+    "rules": [
+      { "name": "La Regla del Suelo de Follaje", "body": "El fondo de la carta es fronda o una foto bajo sombra de fronda. Nunca negro, nunca crema, nunca blanco.", "section": "colors" },
+      { "name": "La Regla de un Color por Trabajo", "body": "Miel es precio y avance; terracota es el mesero; hoja es \"ya está pasando\". Un color no toma el trabajo de otro.", "section": "colors" },
+      { "name": "La Regla de las Dos Paletas", "body": "Lo que ve el cliente usa la paleta de la pérgola; lo que usa el personal, la de madera oscura. No se cruzan tokens entre una y otra.", "section": "colors" },
+      { "name": "La Regla del Nombre en Serif", "body": "Young Serif es para nombres: de plato, de tipo de comida, de pantalla y precios destacados. Siempre en tipo oración, nunca en mayúsculas, nunca en texto corrido.", "section": "typography" },
+      { "name": "La Regla de Leer al Sol", "body": "El texto de lectura es Figtree a 14px o más sobre fronda o fronda-alta; luz nunca baja de 70% en texto.", "section": "typography" },
+      { "name": "La Regla de la Sombra del Follaje", "body": "Todo texto sobre foto va sobre un degradado de fronda desde abajo (de fronda sólido a transparente). Nunca texto directo sobre una foto sin sombra.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar fronda (o la foto bajo sombra de fronda) como suelo de toda pantalla que vea el cliente.",
+      "Do poner los precios en miel con cifras tabulares, y en Young Serif cuando el precio es el protagonista.",
+      "Do reservar terracota para llamar al mesero y hoja para los estados \"avisado\" o \"en camino\".",
+      "Do usar fotografía real del local y de los platos; la foto del patio actual (public/ambiente/patio.webp, de Unsplash) es temporal y se reemplaza por la del patio de D'Katty.",
+      "Do usar ease-soft (cubic-bezier(0.22, 1, 0.36, 1)) en todas las transiciones, y dar a cada animación su versión con prefers-reduced-motion (sin desplazamiento, sin manchas de sol, fundidos de 300ms).",
+      "Do usar íconos de Phosphor, en negrita para flechas y rellenos para campana y confirmación.",
+      "Do mostrar un espacio sin foto como algo terminado: follaje y el letrero apagado."
+    ],
+    "donts": [
+      "Don't usar fondos negros, crema o tarjetas blancas en la carta del cliente.",
+      "Don't usar los tokens del personal (night, panel, raised, line, wood, cream, brand-500) ni Bebas Neue en la carta, ni los de la carta en las pantallas del personal.",
+      "Don't escribir los nombres de plato en mayúsculas ni usar Young Serif para texto corrido.",
+      "Don't poner texto directo sobre una foto sin la sombra del follaje.",
+      "Don't usar emojis, ilustraciones ni dibujos; el único gráfico propio es el logo real.",
+      "Don't inventar fotos, platos, precios, descripciones ni reseñas para llenar espacios."
+    ]
+  }
+}

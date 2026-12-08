@@ -19,6 +19,19 @@
   --color-wood: #a0743f;
   --color-cream: #f3e9d8;
 
+  /* Carta del cliente: bajo la pérgola (sombra de follaje, pino miel, terracota) */
+  --font-carta: var(--font-figtree);
+  --font-serif-carta: var(--font-young-serif);
+  --color-fronda: #16261a;
+  --color-fronda-alta: #1e3323;
+  --color-hoja: #a9c76a;
+  --color-miel: #d39a4f;
+  --color-miel-clara: #e2ae66;
+  --color-crema-logo: #f2d08c;
+  --color-terracota: #b5432c;
+  --color-terracota-oscura: #9a3622;
+  --color-luz: #fbf3e2;
+
   /* Curva de movimiento: desacelera hasta quedar en su sitio */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade-up: fade-up 500ms var(--ease-soft) both;
@@ -169,4 +182,126 @@ html:has(.staff-app) {
 html:has(.client-app) body,
 html:has(.staff-app) body {
   overflow-x: clip;
+}
+
+/* ===== Carta del cliente: bajo la pérgola ===== */
+.carta ::selection { background: var(--color-miel); color: var(--color-fronda); }
+.carta .focus-ring:focus-visible {
+  --tw-ring-color: var(--color-miel);
+  --tw-ring-offset-color: var(--color-fronda);
+}
+
+/* La foto del patio se corre un poco al deslizar (--deslizado va de 0 a 1) */
+.patio-fondo {
+  transform: translate3d(calc(var(--avance, 0) * -20%), 0, 0);
+  will-change: transform;
+}
+/* Sombra del follaje: oscurece desde abajo para leer, y más en la carta */
+.sombra-hojas {
+  background:
+    radial-gradient(ellipse 80% 32% at 50% 26%, rgb(22 38 26 / 0.7), rgb(22 38 26 / 0) 100%),
+    linear-gradient(to top, #16261a 0%, rgb(22 38 26 / 0.88) 32%, rgb(22 38 26 / 0.35) 62%, rgb(22 38 26 / 0.72) 100%);
+}
+.sombra-hojas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(22 38 26 / 0.72);
+  opacity: var(--deslizado, 0);
+}
+/* Manchas de sol que pasan entre las hojas */
+.sol-entre-hojas { opacity: calc(1 - var(--deslizado, 0)); mix-blend-mode: soft-light; }
+.sol-entre-hojas span {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgb(255 214 150 / 0.75), rgb(255 214 150 / 0));
+  animation: sol 14s var(--ease-soft) infinite alternate;
+}
+.sol-entre-hojas span:nth-child(1) { width: 60vmax; height: 40vmax; left: -15%; top: 4%; }
+.sol-entre-hojas span:nth-child(2) { width: 38vmax; height: 30vmax; right: -10%; top: 30%; animation-duration: 18s; animation-delay: -6s; }
+.sol-entre-hojas span:nth-child(3) { width: 30vmax; height: 22vmax; left: 20%; top: 55%; animation-duration: 22s; animation-delay: -11s; }
+@keyframes sol {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+  to { transform: translate3d(6vmax, 3vmax, 0) scale(1.15); opacity: 1; }
+}
+
+/* El logo real, limpio y en un solo crema dorado (public/logo-dkatty-dorado.webp).
+   .letrero lo usa como silueta para los espacios sin foto. */
+@layer components {
+  .letrero { position: relative; }
+}
+.letrero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-crema-logo);
+  -webkit-mask: url("/logo-dkatty-dorado.webp") center / contain no-repeat;
+  mask: url("/logo-dkatty-dorado.webp") center / contain no-repeat;
+}
+/* ===== Entrada de la bienvenida (unos 2.5 s, una sola vez) =====
+   1. La cámara entra al patio: la foto empieza de cerca y se aleja despacio.
+   2. El logo se escribe solo, de izquierda a derecha.
+   3. El gorro de chef cae y se acomoda sobre la D.
+   4. "Bienvenido" aparece letra por letra; después el texto y el botón. */
+.camara {
+  transform-origin: 50% 35%;
+  animation: camara 2.8s var(--ease-soft) both;
+}
+@keyframes camara {
+  from { opacity: 0.35; transform: scale(1.18); }
+  to { opacity: 1; transform: none; }
+}
+
+.logo-escribe {
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: escribir 1.5s cubic-bezier(0.5, 0.05, 0.3, 1) 0.25s both;
+}
+@keyframes escribir {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+.logo-gorro {
+  transform-origin: 22% 30%;
+  animation: gorro 0.85s var(--ease-soft) 1.35s both;
+}
+@keyframes gorro {
+  0% { opacity: 0; transform: translate3d(0, -45%, 0) rotate(-14deg); }
+  55% { opacity: 1; transform: translate3d(0, 3%, 0) rotate(3deg); }
+  78% { transform: translate3d(0, -1.5%, 0) rotate(-1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+.saludo .letra {
+  animation: letra 0.6s var(--ease-soft) both;
+  animation-delay: calc(1.85s + var(--i, 0) * 45ms);
+}
+@keyframes letra {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Lo demás de la bienvenida llega al final */
+.bienvenida > :not(h1):not(.saludo) { animation: fade-up 700ms var(--ease-soft) both; }
+.bienvenida > :nth-child(3) { animation-delay: 2.25s; }
+.bienvenida > :nth-child(4) { animation-delay: 2.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .camara, .logo-gorro, .saludo .letra { animation: none; }
+  .logo-escribe {
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: fade-in 300ms var(--ease-soft) both;
+  }
+  .bienvenida > :not(h1):not(.saludo) { animation: fade-in 300ms var(--ease-soft) both; animation-delay: 0s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patio-fondo { transform: none; }
+  .sol-entre-hojas span { animation: none; }
 }

@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#131209" };
+export const viewport: Viewport = { themeColor: "#16261a" };
 
 export default function MesaPage() {
   return (
-    <Suspense fallback={<main className="client-app flex-1 bg-night" />}>
+    <Suspense fallback={<main className="client-app flex-1 bg-fronda" />}>
       <CustomerView />
     </Suspense>
   );

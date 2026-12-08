@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BellRinging,
-  CaretRight,
   CheckCircle,
   ForkKnife,
   HandWaving,
@@ -16,22 +15,26 @@ import { errorText, supabase } from "@/lib/supabase";
 import { money } from "@/lib/format";
 import type { CallType, Category, Product } from "@/lib/types";
 import { ingredientList } from "@/lib/photos";
-import { groupsFor, useOptions, withLunch, type OptionsData } from "@/lib/options";
+import { groupsFor, lunchOpen, useOptions, withLunch, type OptionsData } from "@/lib/options";
 import { Sheet } from "@/components/carta/Sheet";
 
-/** Foto del local. Cambiar por la foto de la fachada cuando llegue. */
-const BACKGROUND = "/fondo-local.webp";
+/**
+ * Foto del patio bajo la pérgola. Es temporal, de Unsplash (Aaron Murray Vazquez, licencia
+ * Unsplash); se cambia por la foto real del local cuando la familia la tome.
+ */
+const PATIO = "/ambiente/patio.webp";
+
 
 export type TableInfo = { token: string; number: number };
 
 /**
- * Carta del cliente, pensada para celular. Solo para mirar: el cliente elige qué quiere
- * y llama al mesero con el timbre, que es quien toma el pedido.
+ * Carta del cliente, pensada para celular. Se siente como estar sentado bajo la pérgola:
+ * la foto del patio de fondo, sombra de hojas, madera y terracota.
  *
- * Tres pasos, como pasar las hojas de una carta de verdad:
- * 1. Bienvenida con el logo. Se desliza a la derecha para ver la carta.
- * 2. Los tipos de comida (Desayunos, Platos a la carta, Mariscos...).
- * 3. Al tocar uno, sus platos en un carrusel: foto grande, qué lleva y el precio.
+ * 1. Bienvenida: el logo se enciende como el letrero de la entrada.
+ * 2. Se desliza y aparecen todos los tipos de comida, con el almuerzo de hoy primero.
+ * 3. Al tocar uno, sus platos a pantalla completa, uno por deslizada.
+ * El botón de abajo llama al mesero, que es quien toma el pedido.
  */
 export function CustomerHome({ table }: { table?: TableInfo }) {
   const [data, setData] = useState<{ categories: Category[]; products: Product[] } | null>(null);
@@ -42,6 +45,7 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
   const [comingCalls, setComingCalls] = useState<CallType[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [page, setPage] = useState(0);
+  const root = useRef<HTMLElement>(null);
   const pager = useRef<HTMLDivElement>(null);
   const { data: options } = useOptions();
 
@@ -103,12 +107,17 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
   }, [toast]);
 
   const products = useMemo(() => withLunch(data?.products ?? [], options), [data, options]);
-  const cats = useMemo(
-    () => (data?.categories ?? []).filter((c) => products.some((p) => p.category_id === c.id)),
-    [data, products],
-  );
+  const lunchCat = options.lunch?.full_product
+    ? products.find((p) => p.id === options.lunch?.full_product)?.category_id
+    : undefined;
+  const lunchIsOpen = lunchOpen(options);
+  // El almuerzo de hoy siempre va primero, aunque su tipo de comida esté más abajo en la carta
+  const cats = useMemo(() => {
+    const list = (data?.categories ?? []).filter((c) => products.some((p) => p.category_id === c.id));
+    const i = lunchIsOpen ? list.findIndex((c) => c.id === lunchCat) : -1;
+    return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list;
+  }, [data, products, lunchCat, lunchIsOpen]);
 
-  const longest = Math.max(0, ...cats.map((c) => c.name.length));
   const waitingWaiter = pendingCalls.includes("atencion");
   const waitingBill = pendingCalls.includes("cuenta");
   const coming = comingCalls.length > 0 && !waitingWaiter && !waitingBill;
@@ -144,111 +153,161 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
     if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
   }
 
+  // Al deslizar, la foto del patio se mueve un poco, como girar la cabeza en el patio.
+  // Se pasa como variable CSS para no volver a dibujar la carta en cada movimiento.
   function onPagerScroll() {
     const el = pager.current;
-    if (el) setPage(Math.round(el.scrollLeft / el.clientWidth));
+    if (!el) return;
+    const x = el.scrollLeft / el.clientWidth;
+    const max = Math.max(1, el.scrollWidth / el.clientWidth - 1);
+    // --deslizado: cuánto se salió de la bienvenida (oscurece el patio)
+    // --avance: cuánto recorrió de toda la carta (mueve el patio)
+    root.current?.style.setProperty("--deslizado", Math.min(1, Math.max(0, x)).toFixed(3));
+    root.current?.style.setProperty("--avance", Math.min(1, Math.max(0, x / max)).toFixed(3));
+    setPage(Math.round(x));
   }
 
   return (
-    <main className="client-app fixed inset-0 isolate overflow-hidden bg-night text-white">
-      {/* Foto del local de fondo, oscurecida para que se lea la carta */}
-      <div aria-hidden className="absolute inset-0 -z-10">
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagen fija de fondo */}
-        <img src={BACKGROUND} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-night/80" />
+    <main ref={root} className="client-app carta fixed inset-0 isolate overflow-hidden bg-fronda font-carta text-luz">
+      {/* El patio de fondo, con la sombra de las hojas encima */}
+      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+        {/* Al abrir, la cámara entra despacio al patio */}
+        <div className="camara absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- foto fija de fondo */}
+          <img src={PATIO} alt="" className="patio-fondo absolute inset-y-0 left-0 h-full w-[125%] max-w-none object-cover" />
+        </div>
+        <div className="sombra-hojas absolute inset-0" />
+        <div className="sol-entre-hojas absolute inset-0">
+          <span />
+          <span />
+          <span />
+        </div>
       </div>
 
-      {/* Bienvenida y tipos de comida: hojas que se pasan deslizando */}
       <div
         ref={pager}
         onScroll={onPagerScroll}
         className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
       >
-        {/* Hoja 1: bienvenida */}
+        {/* Bienvenida */}
         <section
           aria-label="Bienvenida"
-          className="flex h-full w-full shrink-0 snap-start flex-col items-center justify-center px-6 pb-32 text-center"
+          inert={page !== 0}
+          className="bienvenida relative flex h-full w-full shrink-0 snap-start flex-col items-center justify-center px-6 pb-36 text-center"
         >
-          <h1 className="animate-fade-up">
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo fijo con transparencia */}
-            <img src="/logo-dkatty.webp" alt="D’Katty Restaurant" className="w-72 max-w-full" />
+          {/* El logo se escribe solo y al final el gorro de chef cae sobre la D */}
+          <h1 className="relative block w-[min(88vw,30rem)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- logo fijo, ya limpio y en su color */}
+            <img
+              src="/logo-cuerpo.webp"
+              alt="D’Katty Restaurant"
+              width={1728}
+              height={1110}
+              className="logo-escribe block h-auto w-full"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- el gorro del mismo logo, en su sitio */}
+            <img
+              src="/logo-gorro.webp"
+              alt=""
+              aria-hidden
+              width={1728}
+              height={1110}
+              className="logo-gorro absolute inset-0 h-full w-full"
+            />
           </h1>
-          <h2 className="heading-4 mt-6 font-bold">
-            Bienvenido
-          </h2>
-          <p className="body-3 mt-3 max-w-xs text-white/70">
+          <p className="saludo mt-10 font-serif-carta text-5xl leading-none">
+            <span className="sr-only">Bienvenido</span>
+            {"Bienvenido".split("").map((letter, i) => (
+              <span key={i} aria-hidden className="letra inline-block" style={{ "--i": i } as React.CSSProperties}>
+                {letter}
+              </span>
+            ))}
+          </p>
+          <p className="body-3 mt-5 max-w-xs text-luz/85">
             {table
-              ? "Ponte cómodo y mira nuestra carta. Cuando quieras pedir, toca el botón rojo de abajo y el mesero viene a tu mesa."
+              ? "Ponte cómodo y mira nuestra carta. Cuando quieras pedir, toca el botón de abajo y el mesero viene a tu mesa."
               : "Ponte cómodo y mira nuestra carta. Cuando quieras pedir, avísale al mesero."}
           </p>
 
           <button
             type="button"
             onClick={() => goTo(1)}
-            className="focus-ring group mt-10 flex flex-col items-center gap-3"
-            aria-label="Ver la carta"
+            className="focus-ring button-md mt-10 flex min-h-12 items-center gap-3 rounded-full bg-miel py-3 pl-6 pr-4 text-fronda shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] transition duration-300 ease-soft hover:bg-miel-clara active:scale-[0.98]"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-night shadow-lg shadow-black/40 transition duration-300 ease-soft group-hover:bg-cream group-active:scale-[0.98]">
-              <ArrowRight size={28} weight="bold" className="animate-nudge" aria-hidden />
-            </span>
-            <span className="caption-1 text-white/60">Desliza para ver la carta</span>
+            Desliza para ver la carta
+            <ArrowRight size={20} weight="bold" className="animate-nudge" aria-hidden />
           </button>
         </section>
 
-        {/* Una hoja por cada tipo de comida: Desayunos, Platos a la carta, Mariscos... */}
-        {failed ? (
-          <StatusPage>
-            <p className="title-2">No pudimos cargar la carta.</p>
-            <p className="body-6 mt-2 text-white/50">Revisa tu conexión a internet y vuelve a intentarlo.</p>
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="focus-ring button-md mt-4 rounded-full bg-white px-3 py-2 text-night transition duration-300 ease-soft hover:bg-white/90 active:scale-[0.98]"
-            >
-              Reintentar
-            </button>
-          </StatusPage>
-        ) : !data ? (
-          <StatusPage>
-            <div aria-label="Cargando la carta" className="flex w-full max-w-sm flex-col items-center gap-4">
-              <div className="h-12 w-48 animate-pulse rounded-xl bg-panel" />
-              <div className="aspect-[4/5] w-full animate-pulse rounded-3xl bg-panel" />
+        {/* La carta: un tipo de comida por pantalla, se pasa deslizando */}
+        {failed || !data || cats.length === 0 ? (
+          <section aria-label="Carta" inert={page !== 1} className="flex h-full w-full shrink-0 snap-start items-center justify-center px-6 pb-36">
+            <div className="w-full max-w-sm">
+              {failed ? (
+                <Status>
+                  <p className="title-2">No pudimos cargar la carta.</p>
+                  <p className="body-6 mt-2 text-luz/75">Revisa tu conexión a internet y vuelve a intentarlo.</p>
+                  <button
+                    type="button"
+                    onClick={() => void load()}
+                    className="focus-ring button-md mt-4 min-h-11 rounded-full bg-miel px-5 py-2 text-fronda transition duration-300 ease-soft hover:bg-miel-clara active:scale-[0.98]"
+                  >
+                    Reintentar
+                  </button>
+                </Status>
+              ) : !data ? (
+                <div aria-label="Cargando la carta" className="h-64 animate-pulse rounded-3xl bg-fronda-alta/70" />
+              ) : (
+                <Status>
+                  <ForkKnife size={32} className="mx-auto text-miel" aria-hidden />
+                  <p className="title-2 mt-3">La carta se está actualizando.</p>
+                  <p className="body-6 mt-2 text-luz/75">Pide ayuda al mesero mientras tanto.</p>
+                </Status>
+              )}
             </div>
-          </StatusPage>
-        ) : cats.length === 0 ? (
-          <StatusPage>
-            <ForkKnife size={32} className="mx-auto text-white/40" aria-hidden />
-            <p className="title-2 mt-3">La carta se está actualizando.</p>
-            <p className="body-6 mt-2 text-white/50">Pide ayuda al mesero mientras tanto.</p>
-          </StatusPage>
+          </section>
         ) : (
           cats.map((c, i) => (
             <CategoryPage
               key={c.id}
               category={c}
               products={products.filter((p) => p.category_id === c.id)}
-              titleStyle={titleFont(longest, "3.75rem", "3rem")}
+              options={options}
+              isLunch={c.id === lunchCat && lunchIsOpen}
+              active={page === i + 1}
+              withBell={!!table}
               onOpen={() => openCategory(c)}
-              onPrev={() => goTo(i)}
-              onNext={i < cats.length - 1 ? () => goTo(i + 2) : undefined}
             />
           ))
         )}
       </div>
 
-      {/* Puntos de las hojas: uno por la bienvenida y uno por cada tipo de comida */}
-      {!openCat && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-28 flex justify-center gap-2">
-          {Array.from({ length: 1 + Math.max(1, cats.length) }, (_, i) => (
-            <span
-              key={i}
-              className={`h-2 rounded-full transition-all duration-500 ease-soft ${page === i ? "w-6 bg-cream" : "w-2 bg-white/30"}`}
-            />
-          ))}
-        </div>
+      {/* Arriba: en qué tipo de comida va, con puntos para saber cuántos hay */}
+      {cats.length > 0 && page > 0 && !openCat && (
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 bg-gradient-to-b from-fronda/85 to-transparent px-5 pb-10 pt-5">
+          <p className="font-serif-carta text-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">Nuestra carta</p>
+          <div className="flex items-center gap-1.5" aria-label={`Tipo de comida ${page} de ${cats.length}`} role="img">
+            {cats.map((c, i) => (
+              <span
+                key={c.id}
+                className={`h-1.5 rounded-full transition-all duration-500 ease-soft ${i + 1 === page ? "w-6 bg-miel" : "w-1.5 bg-luz/40"}`}
+              />
+            ))}
+          </div>
+        </header>
       )}
 
-      {/* Hoja 3: platos de un tipo de comida */}
+      {/* Flechas para pasar de un tipo de comida a otro (también se puede deslizar) */}
+      {cats.length > 0 && page > 0 && !openCat && (
+        <>
+          <ArrowButton dir="left" label="Anterior" onClick={() => goTo(page - 1)} className="absolute left-3 top-[38%] z-20 -translate-y-1/2" />
+          {page < cats.length && (
+            <ArrowButton dir="right" label="Siguiente tipo de comida" onClick={() => goTo(page + 1)} className="absolute right-3 top-[38%] z-20 -translate-y-1/2" />
+          )}
+        </>
+      )}
+
+      {/* Platos de un tipo de comida */}
       {openCat && (
         <DishCarousel
           key={openCat.id}
@@ -257,7 +316,6 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
           onBack={closeCategory}
           withBell={!!table}
           options={options}
-          titleStyle={titleFont(longest, "3rem", "9rem")}
         />
       )}
 
@@ -267,8 +325,8 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className={`focus-ring button-md pointer-events-auto mx-auto flex w-full max-w-lg items-center justify-center gap-2 rounded-full px-3 py-4 shadow-lg shadow-black/40 transition duration-300 ease-soft active:scale-[0.98] ${
-              waiting || coming ? "bg-emerald-500" : "bg-brand-500 hover:bg-brand-600"
+            className={`focus-ring button-md pointer-events-auto mx-auto flex min-h-14 w-full max-w-lg items-center justify-center gap-2 rounded-full px-4 py-4 shadow-[0_12px_32px_-10px_rgba(0,0,0,0.7)] transition duration-300 ease-soft active:scale-[0.98] ${
+              waiting || coming ? "bg-hoja text-fronda" : "bg-terracota text-white hover:bg-terracota-oscura"
             }`}
             aria-label="Llamar al mesero o pedir la cuenta"
           >
@@ -284,16 +342,16 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-6 z-[60] flex justify-center px-4" role="status">
-          <div className="body-5 flex items-center gap-2 rounded-full bg-raised px-4 py-2">
-            <CheckCircle size={18} weight="fill" className="text-emerald-400" aria-hidden />
+          <div className="body-5 flex items-center gap-2 rounded-full bg-fronda-alta px-4 py-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)] ring-1 ring-luz/10">
+            <CheckCircle size={18} weight="fill" className="text-hoja" aria-hidden />
             {toast}
           </div>
         </div>
       )}
 
       {table && (
-        <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="¿Qué necesitas?">
-          <div className="divide-y divide-white/10">
+        <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="¿Qué necesitas?" tone="carta">
+          <div className="divide-y divide-luz/10">
             <HelpOption
               icon={HandWaving}
               title={waitingWaiter ? "El mesero ya viene" : "Llamar mesero"}
@@ -315,150 +373,137 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
   );
 }
 
+/** Mensaje centrado para cuando la carta falla o está vacía */
+function Status({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-3xl bg-fronda-alta/80 px-6 py-10 text-center ring-1 ring-luz/10">{children}</div>;
+}
+
+/** El precio más bajo de un tipo de comida, para decir "desde $3.00" */
+const fromPrice = (list: Product[]) => (list.length ? Math.min(...list.map((p) => Number(p.price))) : 0);
+
 /**
- * Botón redondo blanco con flecha que se mueve hacia donde lleva. Igual a ambos lados,
- * para que se vea parejo. La de la izquierda es la misma flecha volteada.
+ * Un tipo de comida a pantalla completa: su foto de fondo (o el patio con el letrero
+ * apagado mientras no la suben), el nombre, desde cuánto cuesta y el botón para ver
+ * sus platos. El almuerzo de hoy además dice la sopa y el segundo del día.
  */
+function CategoryPage({
+  category,
+  products,
+  options,
+  isLunch,
+  active,
+  withBell,
+  onOpen,
+}: {
+  category: Category;
+  products: Product[];
+  options: OptionsData;
+  isLunch: boolean;
+  active: boolean;
+  withBell: boolean;
+  onOpen: () => void;
+}) {
+  const cover = category.image_url ?? products.find((p) => p.image_url)?.image_url ?? null;
+  const full = isLunch ? (products.find((p) => p.id === options.lunch?.full_product) ?? products[0]) : undefined;
+  const lunchLines = full
+    ? groupsFor(full.id, options).map((g) => {
+        const left = g.options.filter((o) => o.available).map((o) => o.name);
+        return { name: g.name, text: left.length ? left.join(" o ") : "se acabó por hoy" };
+      })
+    : [];
+  return (
+    <section
+      aria-label={category.name}
+      inert={!active}
+      className={`relative flex h-full w-full shrink-0 snap-start flex-col justify-end overflow-hidden ${withBell ? "pb-28" : "pb-10"}`}
+    >
+      {cover ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- foto de Supabase Storage */}
+          <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-fronda via-fronda/70 to-fronda/0" />
+        </>
+      ) : (
+        // Sin foto todavía: el patio de fondo y el letrero apagado, no una foto que confunda
+        <span aria-hidden className="absolute inset-x-0 top-[18%] flex justify-center">
+          <span className="letrero block h-40 w-72 opacity-20" />
+        </span>
+      )}
+
+      <div className="relative mx-auto w-full max-w-lg px-6">
+        <h2 className="font-serif-carta text-5xl leading-none text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+          {isLunch ? "Almuerzo de hoy" : category.name}
+        </h2>
+        <p className="body-5 mt-3 text-luz/85">
+          {products.length} {products.length === 1 ? "plato" : "platos"} · desde{" "}
+          <span className="font-semibold tabular-nums text-miel">{money(full ? full.price : fromPrice(products))}</span>
+        </p>
+        {lunchLines.length > 0 && (
+          <div className="mt-4 space-y-2 rounded-3xl bg-fronda/70 p-4 ring-1 ring-luz/10 backdrop-blur-md">
+            {lunchLines.map((l) => (
+              <p key={l.name} className="body-6">
+                <span className="font-semibold text-miel">{l.name}:</span> {l.text}
+              </p>
+            ))}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onOpen}
+          className="focus-ring button-md mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-miel px-6 py-3 text-fronda shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] transition duration-300 ease-soft hover:bg-miel-clara active:scale-[0.98]"
+        >
+          Ver los platos
+          <ArrowRight size={20} weight="bold" aria-hidden />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Botón redondo con flecha, igual a ambos lados (el izquierdo es la misma flecha volteada) */
 function ArrowButton({ dir, label, onClick, className = "" }: { dir: "left" | "right"; label: string; onClick: () => void; className?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`focus-ring flex h-16 w-16 items-center justify-center rounded-full bg-white text-night shadow-lg shadow-black/40 transition duration-300 ease-soft hover:bg-cream active:scale-[0.98] ${className}`}
+      className={`focus-ring flex h-14 w-14 items-center justify-center rounded-full bg-luz/95 text-fronda shadow-[0_10px_28px_-8px_rgba(0,0,0,0.7)] transition duration-300 ease-soft hover:bg-miel active:scale-[0.98] ${className}`}
     >
       <span className={dir === "left" ? "-scale-x-100" : ""}>
-        <ArrowRight size={28} weight="bold" className="animate-nudge" aria-hidden />
+        <ArrowRight size={24} weight="bold" aria-hidden />
       </span>
     </button>
   );
 }
 
-/**
- * Tamaño de los títulos de los tipos de comida. Es UNO solo para todos, calculado con el
- * nombre más largo de la carta y el ancho real de la pantalla, así que en cualquier celular
- * todos los títulos miden igual y caben en una línea. Bebas Neue usa cerca de 0.45 del alto
- * de la letra por cada carácter.
- * `gutter` es el espacio de los lados que no ocupa el texto (más en la cabecera por el botón de volver).
- */
-function titleFont(longest: number, max: string, gutter: string): React.CSSProperties {
-  return { fontSize: `min(${max}, calc((100vw - ${gutter}) / ${(Math.max(longest, 6) * 0.45).toFixed(2)}))` };
-}
-
-/** Hoja que ocupa toda la pantalla, para cuando la carta carga, falla o está vacía. */
-function StatusPage({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="flex h-full w-full shrink-0 snap-start flex-col items-center justify-center px-6 pb-40 text-center">
-      {children}
-    </section>
-  );
-}
-
-/**
- * Hoja de un tipo de comida: el nombre en letras grandes y una foto general que lo
- * representa. Al tocarla se abren sus platos. La flecha de la derecha avisa que hay más.
- * Mientras no suban la foto desde Admin, se ve el logo sobre madera.
- */
-function CategoryPage({
-  category,
-  products,
-  onOpen,
-  onPrev,
-  onNext,
-  titleStyle,
-}: {
-  titleStyle: React.CSSProperties;
-  category: Category;
-  products: Product[];
-  onOpen: () => void;
-  onPrev: () => void;
-  onNext?: () => void;
-}) {
-  const cover = category.image_url ?? products.find((p) => p.image_url)?.image_url ?? null;
-  return (
-    <section
-      aria-label={category.name}
-      className="flex h-full w-full shrink-0 snap-start flex-col items-center px-6 pb-36 pt-10 text-center"
-    >
-      <p className="caption-3 uppercase tracking-widest text-cream/70">Nuestra carta</p>
-      <h2
-        style={titleStyle}
-        className="mt-2 flex h-16 w-full items-center justify-center whitespace-nowrap font-display uppercase leading-none tracking-wide"
-      >
-        {category.name}
-      </h2>
-
-      <div className="relative mt-4 flex min-h-0 w-full max-w-sm flex-1">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="focus-ring group relative flex w-full overflow-hidden rounded-3xl bg-raised ring-1 ring-wood/40 transition duration-500 ease-soft active:scale-[0.98]"
-          aria-label={`Ver los platos de ${category.name}`}
-        >
-          {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element -- foto de Supabase Storage
-            <img
-              src={cover}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover transition duration-500 ease-soft group-hover:scale-[1.03]"
-            />
-          ) : (
-            <NoPhoto />
-          )}
-          <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-2xl bg-night/70 px-4 py-3 backdrop-blur-md">
-            <span className="body-4 text-left">
-              Ver los {products.length} {products.length === 1 ? "plato" : "platos"}
-            </span>
-            <CaretRight size={18} weight="bold" aria-hidden />
-          </span>
-        </button>
-
-        <ArrowButton
-          dir="left"
-          label="Volver"
-          onClick={onPrev}
-          className="absolute -left-4 top-1/2 -translate-y-1/2"
-        />
-        {onNext && (
-          <ArrowButton
-            dir="right"
-            label="Siguiente tipo de comida"
-            onClick={onNext}
-            className="absolute -right-4 top-1/2 -translate-y-1/2"
-          />
-        )}
-      </div>
-    </section>
-  );
-}
-
-/** Espacio de la foto mientras el negocio no la sube: el logo apagado sobre madera oscura. */
+/** Espacio de la foto del plato mientras no la suben: el patio desenfocado y el letrero apagado */
 function NoPhoto() {
   return (
-    <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-raised">
-      {/* eslint-disable-next-line @next/next/no-img-element -- logo fijo */}
-      <img src="/logo-dkatty.webp" alt="" className="w-2/3 max-w-60 opacity-15" />
+    <span aria-hidden className="absolute inset-0 overflow-hidden bg-fronda">
+      {/* eslint-disable-next-line @next/next/no-img-element -- foto fija */}
+      <img src={PATIO} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl" />
+      <span className="absolute inset-0 flex items-center justify-center pb-8">
+        <span className="letrero block h-28 w-48 opacity-50" />
+      </span>
     </span>
   );
 }
 
 /**
  * Los platos de un tipo de comida a pantalla completa, como historias: la foto ocupa
- * todo y encima flotan el nombre, qué lleva y el precio. Se pasan deslizando o con la flecha.
+ * todo y abajo, sobre la sombra del follaje, el nombre, qué lleva y el precio.
  */
 function DishCarousel({
   category,
   products,
   onBack,
   withBell,
-  titleStyle,
   options,
 }: {
   category: Category;
   products: Product[];
   onBack: () => void;
   withBell: boolean;
-  titleStyle: React.CSSProperties;
   options: OptionsData;
 }) {
   const track = useRef<HTMLUListElement>(null);
@@ -474,138 +519,115 @@ function DishCarousel({
     if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
   }
 
+  const arrowTop = "top-[38%]";
+
   return (
-    <section aria-label={category.name} className="animate-fade-up absolute inset-0 z-30 bg-night">
+    <section aria-label={category.name} className="animate-fade-up absolute inset-0 z-30 bg-fronda">
       <ul ref={track} onScroll={onScroll} className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto">
-        {products.map((p) => (
-          <li key={p.id} className="relative h-full w-full shrink-0 snap-start overflow-hidden">
+        {products.map((p, i) => (
+          <li
+            key={p.id}
+            aria-label={`${i + 1} de ${products.length}`}
+            className="relative h-full w-full shrink-0 snap-start overflow-hidden"
+          >
             <DishSlide product={p} withBell={withBell} options={options} />
           </li>
         ))}
       </ul>
 
-      {/* Arriba: barritas de avance, volver y el tipo de comida */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 px-4 pt-3">
+      {/* Arriba: avance, volver y el tipo de comida */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-fronda/80 to-transparent px-4 pb-8 pt-3">
         {products.length > 1 && (
           <div aria-hidden className="flex gap-1">
             {products.map((p, i) => (
               <span
                 key={p.id}
-                className={`h-1 flex-1 rounded-full transition duration-500 ease-soft ${i <= index ? "bg-white" : "bg-white/30"}`}
+                className={`h-1 flex-1 rounded-full transition duration-500 ease-soft ${i <= index ? "bg-miel" : "bg-luz/30"}`}
               />
             ))}
           </div>
         )}
-        <div className="relative mt-8 flex min-h-12 items-center justify-center px-14">
+        <div className="relative mt-6 flex min-h-12 items-center justify-center px-14">
           <button
             type="button"
             onClick={onBack}
-            className="focus-ring pointer-events-auto absolute left-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-xl bg-night/50 ring-1 ring-white/20 backdrop-blur-md transition duration-300 ease-soft hover:bg-night/70 active:scale-[0.98]"
+            className="focus-ring pointer-events-auto absolute left-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-fronda/70 ring-1 ring-luz/20 backdrop-blur-md transition duration-300 ease-soft hover:bg-fronda active:scale-[0.98]"
             aria-label="Volver a la carta"
           >
             <ArrowLeft size={22} weight="bold" aria-hidden />
           </button>
-          <h2
-            style={titleStyle}
-            className="whitespace-nowrap text-center font-display uppercase leading-none tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
-          >
+          <h2 className="truncate text-center font-serif-carta text-2xl leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
             {category.name}
           </h2>
         </div>
       </header>
 
       {index > 0 && (
-        <ArrowButton
-          dir="left"
-          label="Plato anterior"
-          onClick={() => goTo(index - 1)}
-          className={`absolute left-3 -translate-y-1/2 ${withBell ? "top-[calc((100%-20rem)/2+2.5rem)]" : "top-[calc((100%-15rem)/2+2.5rem)]"}`}
-        />
+        <ArrowButton dir="left" label="Plato anterior" onClick={() => goTo(index - 1)} className={`absolute left-3 -translate-y-1/2 ${arrowTop}`} />
       )}
       {index < products.length - 1 && (
-        <ArrowButton
-          dir="right"
-          label="Plato siguiente"
-          onClick={() => goTo(index + 1)}
-          className={`absolute right-3 -translate-y-1/2 ${withBell ? "top-[calc((100%-20rem)/2+2.5rem)]" : "top-[calc((100%-15rem)/2+2.5rem)]"}`}
-        />
+        <ArrowButton dir="right" label="Plato siguiente" onClick={() => goTo(index + 1)} className={`absolute right-3 -translate-y-1/2 ${arrowTop}`} />
       )}
     </section>
   );
 }
 
 /**
- * Un plato a pantalla completa: la foto de fondo y abajo, sobre una franja oscura, nombre, qué lleva y precio.
+ * Un plato a pantalla completa: la foto de fondo y abajo, sobre la sombra del follaje,
+ * nombre, presas o lo del día, qué lleva y precio.
  *
- * Fotos verticales (como las del celular): llenan toda la pantalla.
- * Fotos horizontales o cuadradas: si se estiraran a pantalla completa habría que agrandarlas
- * 4 o 5 veces y recortarles los lados, y se verían borrosas. Por eso se muestran enteras y
- * nítidas en el centro, sobre la misma foto desenfocada que llena el fondo.
+ * La foto llena todo el espacio de arriba (recortada, nunca estirada ni borrosa) y el panel
+ * de abajo mide lo que mide su texto.
  */
 function DishSlide({ product: p, withBell, options }: { product: Product; withBell: boolean; options: OptionsData }) {
   const ingredients = ingredientList(p.ingredients);
-  // Presas que quedan y extras con su precio, en una línea por grupo
-  const choices = groupsFor(p.id, options)
-    .map((g) => {
-      const left = g.options.filter((o) => o.available);
-      if (left.length === 0) return `${g.name}: se acabó por hoy`;
-      const names = left.map((o) => (Number(o.price_delta) > 0 ? `${o.name} +${money(o.price_delta)}` : o.name));
-      const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} o ${names.at(-1)}` : names[0];
-      return `${g.name}: ${list}`;
-    });
-  const [shape, setShape] = useState<"loading" | "tall" | "wide">("loading");
+  // Presas que quedan, sopa y segundo de hoy, y extras con su precio, en una línea por grupo
+  const choices = groupsFor(p.id, options).map((g) => {
+    const left = g.options.filter((o) => o.available);
+    if (left.length === 0) return { name: g.name, text: "se acabó por hoy" };
+    const names = left.map((o) => (Number(o.price_delta) > 0 ? `${o.name} +${money(o.price_delta)}` : o.name));
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} o ${names.at(-1)}` : names[0];
+    return { name: g.name, text: list };
+  });
+  const [loaded, setLoaded] = useState(false);
   return (
-    <article className="h-full w-full">
-      {p.image_url ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- fotos de Supabase Storage, ya optimizadas al subirlas */}
-          <img
-            src={p.image_url}
-            alt={shape === "wide" ? "" : p.name}
-            loading="lazy"
-            onLoad={(e) => {
-              const img = e.currentTarget;
-              setShape(img.naturalWidth / img.naturalHeight > 0.8 ? "wide" : "tall");
-            }}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-soft ${
-              shape === "loading" ? "opacity-0" : "opacity-100"
-            } ${shape === "wide" ? "scale-125 blur-2xl brightness-50" : ""}`}
-          />
-          {shape === "wide" && (
-            <div
-              className={`absolute inset-x-0 top-28 flex items-center justify-center ${withBell ? "bottom-80" : "bottom-60"}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- la misma foto, entera y nítida */}
-              <img src={p.image_url} alt={p.name} className="animate-fade-up max-h-full w-full object-contain shadow-2xl shadow-black/60" />
-            </div>
-          )}
-        </>
-      ) : (
-        <NoPhoto />
-      )}
-      {/* Franja de alto fijo: el nombre siempre arranca en el mismo lugar en todos los platos.
-          Sin desenfoque de fondo: dentro del carrusel deja líneas raras en algunos navegadores. */}
+    <article className="flex h-full w-full flex-col bg-fronda">
+      {/* La foto llena todo lo que queda arriba del panel */}
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        {p.image_url ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- fotos de Supabase Storage, ya optimizadas al subirlas */}
+            <img
+              src={p.image_url}
+              alt={p.name}
+              loading="lazy"
+              onLoad={() => setLoaded(true)}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-soft ${loaded ? "opacity-100" : "opacity-0"}`}
+            />
+          </>
+        ) : (
+          <NoPhoto />
+        )}
+      </div>
       <div
-        className={`absolute inset-x-0 bottom-0 flex flex-col bg-night/90 px-6 pt-9 ${withBell ? "h-80 pb-28" : "h-60 pb-8"}`}
+        className={`relative -mt-8 flex max-h-[21rem] shrink-0 flex-col rounded-t-[2rem] bg-fronda px-6 pt-8 ring-1 ring-luz/10 ${withBell ? "pb-28" : "pb-8"}`}
       >
-        <span className="absolute -top-7 right-6 rounded-full bg-brand-500 px-4 pb-1 pt-2 font-display text-4xl tabular-nums shadow-lg shadow-black/40">
+        <span className="absolute -top-6 right-6 rounded-2xl bg-miel px-4 py-2 font-serif-carta text-3xl tabular-nums text-fronda shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)]">
           {money(p.price)}
         </span>
-        <h3 className="line-clamp-2 font-display text-5xl uppercase leading-none tracking-wide">{p.name}</h3>
+        <h3 className="line-clamp-2 pr-24 font-serif-carta text-4xl leading-tight">{p.name}</h3>
         {choices.map((c) => (
-          <p key={c} className="caption-1 mt-2 line-clamp-1 text-cream">
-            {c}
+          <p key={c.name} className="caption-2 mt-2 line-clamp-1 text-luz/85">
+            <span className="font-semibold text-miel">{c.name}:</span> {c.text}
           </p>
         ))}
-        <div className="mt-3 min-h-0 flex-1 overflow-hidden">
+        <div className="mt-3 min-h-0 overflow-hidden">
           {p.description ? (
-            <p className="body-6 line-clamp-3 text-white/80">{p.description}</p>
+            <p className="body-6 line-clamp-3 text-luz/80">{p.description}</p>
           ) : (
-            ingredients.length === 0 && <p className="body-6 text-white/60">Pregúntale al mesero cómo viene este plato.</p>
+            ingredients.length === 0 && <p className="body-6 text-luz/70">Pregúntale al mesero cómo viene este plato.</p>
           )}
-          {ingredients.length > 0 && (
-            <p className="caption-1 mt-2 line-clamp-2 text-cream/80">Lleva: {ingredients.join(", ")}</p>
-          )}
+          {ingredients.length > 0 && <p className="caption-2 mt-2 line-clamp-2 text-luz/75">Lleva: {ingredients.join(", ")}</p>}
         </div>
       </div>
     </article>
@@ -630,12 +652,14 @@ function HelpOption({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="focus-ring flex w-full items-center gap-4 rounded-xl py-4 text-left transition duration-300 ease-soft active:scale-[0.98] disabled:opacity-50"
+      className="focus-ring flex min-h-16 w-full items-center gap-4 rounded-xl py-4 text-left transition duration-300 ease-soft active:scale-[0.98] disabled:opacity-60"
     >
-      <Icon size={24} className="shrink-0 text-brand-500" aria-hidden />
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracota/90 text-white">
+        <Icon size={22} aria-hidden />
+      </span>
       <span>
         <span className="title-2 block">{title}</span>
-        <span className="body-6 text-white/50">{text}</span>
+        <span className="body-6 text-luz/70">{text}</span>
       </span>
     </button>
   );
