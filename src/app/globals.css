@@ -305,3 +305,67 @@ html:has(.staff-app) body {
   .patio-fondo { transform: none; }
   .sol-entre-hojas span { animation: none; }
 }
+
+/* ===== La carta en movimiento =====
+   El momento principal: al tocar "Ver los platos", la vista se abre desde abajo,
+   donde estaba el botón, hasta llenar la pantalla. Lo demás acompaña sin robar atención. */
+
+/* Al llegar a un tipo de comida, su foto se acerca despacio y el texto sube */
+.pagina[data-active="true"] .portada { animation: acercar 1.8s var(--ease-soft) both; }
+@keyframes acercar {
+  from { transform: scale(1.12); }
+  to { transform: none; }
+}
+.pagina[data-active="true"] .entra > * { animation: subir 700ms var(--ease-soft) both; }
+.pagina[data-active="true"] .entra > :nth-child(1) { animation-delay: 80ms; }
+.pagina[data-active="true"] .entra > :nth-child(2) { animation-delay: 160ms; }
+.pagina[data-active="true"] .entra > :nth-child(3) { animation-delay: 240ms; }
+.pagina[data-active="true"] .entra > :nth-child(4) { animation-delay: 320ms; }
+@keyframes subir {
+  from { opacity: 0; transform: translateY(24px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Los platos se abren desde el botón: un recorte que crece hasta la pantalla completa */
+.abrir-platos { animation: abrir 650ms var(--ease-soft) both; }
+.abrir-platos img { animation: asentar 1.1s var(--ease-soft) backwards; }
+@keyframes abrir {
+  from { clip-path: inset(68% 6% 14% 6% round 2rem); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+}
+@keyframes asentar {
+  from { transform: scale(1.15); }
+  to { transform: none; }
+}
+
+/* El precio gira como un contador: cada cifra rueda hasta su número, una tras otra */
+.precio-rueda .cifra { display: inline-block; height: 1.15em; overflow: hidden; }
+.precio-rueda .tira { display: flex; flex-direction: column; transform: translateY(calc(var(--d) * -1.15em)); }
+.precio-rueda .tira > span { height: 1.15em; line-height: 1.15em; text-align: center; }
+.precio-rueda[data-active="true"] .tira {
+  animation: rodar 1s var(--ease-soft) both;
+  animation-delay: calc(150ms + var(--i, 0) * 90ms);
+}
+@keyframes rodar {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--d) * -1.15em)); }
+}
+
+/* Mientras espera al mesero, el botón deja salir una onda suave cada pocos segundos */
+.timbre-eco {
+  box-shadow: 0 0 0 0 rgb(169 199 106 / 0.55);
+  animation: eco 2.2s var(--ease-soft) infinite;
+}
+@keyframes eco {
+  0% { box-shadow: 0 0 0 0 rgb(169 199 106 / 0.55); }
+  70%, 100% { box-shadow: 0 0 0 14px rgb(169 199 106 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina[data-active="true"] .portada,
+  .abrir-platos img,
+  .precio-rueda[data-active="true"] .tira,
+  .timbre-eco { animation: none; }
+  .pagina[data-active="true"] .entra > * { animation: fade-in 300ms var(--ease-soft) both; }
+  .abrir-platos { animation: fade-in 300ms var(--ease-soft) both; }
+}

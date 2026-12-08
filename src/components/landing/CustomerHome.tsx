@@ -39,6 +39,7 @@ export type TableInfo = { token: string; number: number };
 export function CustomerHome({ table }: { table?: TableInfo }) {
   const [data, setData] = useState<{ categories: Category[]; products: Product[] } | null>(null);
   const [openCat, setOpenCat] = useState<Category | null>(null);
+  const [openAt, setOpenAt] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [pendingCalls, setPendingCalls] = useState<CallType[]>([]);
@@ -138,10 +139,19 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  function openCategory(c: Category) {
+  // Abre los platos de un tipo de comida; si tocó una fotito, empieza en ese plato
+  function openCategory(c: Category, start = 0) {
     window.history.pushState({ carta: c.id }, "");
+    setOpenAt(start);
     setOpenCat(c);
   }
+
+  // La pestaña del tipo de comida que se está viendo queda siempre a la vista
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = tabs.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [page]);
 
   function closeCategory() {
     if (window.history.state?.carta) window.history.back();
@@ -276,24 +286,39 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
               isLunch={c.id === lunchCat && lunchIsOpen}
               active={page === i + 1}
               withBell={!!table}
-              onOpen={() => openCategory(c)}
+              onOpen={(start) => openCategory(c, start)}
             />
           ))
         )}
       </div>
 
-      {/* Arriba: en qué tipo de comida va, con puntos para saber cuántos hay */}
+      {/* Arriba: todos los tipos de comida con nombre; se toca uno para ir directo */}
       {cats.length > 0 && page > 0 && !openCat && (
-        <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 bg-gradient-to-b from-fronda/85 to-transparent px-5 pb-10 pt-5">
-          <p className="font-serif-carta text-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">Nuestra carta</p>
-          <div className="flex items-center gap-1.5" aria-label={`Tipo de comida ${page} de ${cats.length}`} role="img">
-            {cats.map((c, i) => (
-              <span
-                key={c.id}
-                className={`h-1.5 rounded-full transition-all duration-500 ease-soft ${i + 1 === page ? "w-6 bg-miel" : "w-1.5 bg-luz/40"}`}
-              />
-            ))}
-          </div>
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-fronda/90 via-fronda/50 to-transparent pb-10 pt-4">
+          <nav
+            ref={tabs}
+            aria-label="Tipos de comida"
+            className="no-scrollbar pointer-events-auto flex gap-2 overflow-x-auto px-4 py-1"
+          >
+            {cats.map((c, i) => {
+              const current = i + 1 === page;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => goTo(i + 1)}
+                  aria-current={current ? "true" : undefined}
+                  className={`focus-ring button-sm flex min-h-10 shrink-0 items-center rounded-full px-4 transition duration-300 ease-soft active:scale-[0.98] ${
+                    current
+                      ? "bg-miel text-fronda shadow-[0_6px_18px_-6px_rgba(0,0,0,0.6)]"
+                      : "bg-fronda/55 text-luz/85 ring-1 ring-luz/15 backdrop-blur-md hover:bg-fronda/80 hover:text-luz"
+                  }`}
+                >
+                  {c.id === lunchCat && lunchIsOpen ? "Almuerzo de hoy" : c.name}
+                </button>
+              );
+            })}
+          </nav>
         </header>
       )}
 
@@ -310,8 +335,9 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
       {/* Platos de un tipo de comida */}
       {openCat && (
         <DishCarousel
-          key={openCat.id}
+          key={`${openCat.id}-${openAt}`}
           category={openCat}
+          start={openAt}
           products={products.filter((p) => p.category_id === openCat.id)}
           onBack={closeCategory}
           withBell={!!table}
@@ -325,11 +351,13 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className={`focus-ring button-md pointer-events-auto mx-auto flex min-h-14 w-full max-w-lg items-center justify-center gap-2 rounded-full px-4 py-4 shadow-[0_12px_32px_-10px_rgba(0,0,0,0.7)] transition duration-300 ease-soft active:scale-[0.98] ${
+            className={`focus-ring button-md pointer-events-auto relative mx-auto flex min-h-14 w-full max-w-lg items-center justify-center gap-2 rounded-full px-4 py-4 shadow-[0_12px_32px_-10px_rgba(0,0,0,0.7)] transition duration-300 ease-soft active:scale-[0.98] ${
               waiting || coming ? "bg-hoja text-fronda" : "bg-terracota text-white hover:bg-terracota-oscura"
             }`}
             aria-label="Llamar al mesero o pedir la cuenta"
           >
+            {/* Mientras espera al mesero, el botón late suave para que sepa que el aviso sigue en pie */}
+            {(waiting || coming) && <span aria-hidden className="timbre-eco absolute inset-0 rounded-full" />}
             {coming ? (
               <PersonSimpleWalk size={20} weight="fill" aria-hidden />
             ) : (
@@ -342,7 +370,7 @@ export function CustomerHome({ table }: { table?: TableInfo }) {
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-6 z-[60] flex justify-center px-4" role="status">
-          <div className="body-5 flex items-center gap-2 rounded-full bg-fronda-alta px-4 py-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)] ring-1 ring-luz/10">
+          <div key={toast} className="animate-fade-up body-5 flex items-center gap-2 rounded-full bg-fronda-alta px-4 py-2 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.7)] ring-1 ring-luz/10">
             <CheckCircle size={18} weight="fill" className="text-hoja" aria-hidden />
             {toast}
           </div>
@@ -401,9 +429,16 @@ function CategoryPage({
   isLunch: boolean;
   active: boolean;
   withBell: boolean;
-  onOpen: () => void;
+  onOpen: (start?: number) => void;
 }) {
   const cover = category.image_url ?? products.find((p) => p.image_url)?.image_url ?? null;
+  // Tres platos con foto para abrir el apetito (el almuerzo ya dice la sopa y el segundo)
+  const peek = isLunch
+    ? []
+    : products
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => p.image_url)
+        .slice(0, 3);
   const full = isLunch ? (products.find((p) => p.id === options.lunch?.full_product) ?? products[0]) : undefined;
   const lunchLines = full
     ? groupsFor(full.id, options).map((g) => {
@@ -415,12 +450,13 @@ function CategoryPage({
     <section
       aria-label={category.name}
       inert={!active}
-      className={`relative flex h-full w-full shrink-0 snap-start flex-col justify-end overflow-hidden ${withBell ? "pb-28" : "pb-10"}`}
+      data-active={active}
+      className={`pagina relative flex h-full w-full shrink-0 snap-start flex-col justify-end overflow-hidden ${withBell ? "pb-28" : "pb-10"}`}
     >
       {cover ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- foto de Supabase Storage */}
-          <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={cover} alt="" className="portada absolute inset-0 h-full w-full object-cover" />
           <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-fronda via-fronda/70 to-fronda/0" />
         </>
       ) : (
@@ -430,7 +466,7 @@ function CategoryPage({
         </span>
       )}
 
-      <div className="relative mx-auto w-full max-w-lg px-6">
+      <div className="entra relative mx-auto w-full max-w-lg px-6">
         <h2 className="font-serif-carta text-5xl leading-none text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
           {isLunch ? "Almuerzo de hoy" : category.name}
         </h2>
@@ -447,9 +483,33 @@ function CategoryPage({
             ))}
           </div>
         )}
+        {peek.length >= 2 && (
+          <ul className="mt-5 grid grid-cols-3 gap-3">
+            {peek.map(({ p, i }) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(i)}
+                  className="focus-ring group block w-full rounded-2xl text-left"
+                >
+                  <span className="block aspect-square overflow-hidden rounded-2xl bg-fronda-alta ring-1 ring-luz/15 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- foto de Supabase Storage */}
+                    <img
+                      src={p.image_url!}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 ease-soft group-hover:scale-105 group-active:scale-[0.97]"
+                    />
+                  </span>
+                  <span className="caption-4 mt-1.5 line-clamp-1 block text-luz/90">{p.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <button
           type="button"
-          onClick={onOpen}
+          onClick={() => onOpen()}
           className="focus-ring button-md mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-miel px-6 py-3 text-fronda shadow-[0_10px_30px_-8px_rgba(0,0,0,0.6)] transition duration-300 ease-soft hover:bg-miel-clara active:scale-[0.98]"
         >
           Ver los platos
@@ -495,19 +555,27 @@ function NoPhoto() {
  */
 function DishCarousel({
   category,
+  start,
   products,
   onBack,
   withBell,
   options,
 }: {
   category: Category;
+  start: number;
   products: Product[];
   onBack: () => void;
   withBell: boolean;
   options: OptionsData;
 }) {
   const track = useRef<HTMLUListElement>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(start);
+
+  // Si tocó una fotito, se abre directo en ese plato (sin animar el recorrido)
+  useEffect(() => {
+    const el = track.current;
+    if (el && start > 0) el.scrollTo({ left: start * el.clientWidth, behavior: "instant" });
+  }, [start]);
 
   function onScroll() {
     const el = track.current;
@@ -522,7 +590,7 @@ function DishCarousel({
   const arrowTop = "top-[38%]";
 
   return (
-    <section aria-label={category.name} className="animate-fade-up absolute inset-0 z-30 bg-fronda">
+    <section aria-label={category.name} className="abrir-platos absolute inset-0 z-30 bg-fronda">
       <ul ref={track} onScroll={onScroll} className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto">
         {products.map((p, i) => (
           <li
@@ -530,7 +598,7 @@ function DishCarousel({
             aria-label={`${i + 1} de ${products.length}`}
             className="relative h-full w-full shrink-0 snap-start overflow-hidden"
           >
-            <DishSlide product={p} withBell={withBell} options={options} />
+            <DishSlide product={p} withBell={withBell} options={options} active={i === index} />
           </li>
         ))}
       </ul>
@@ -579,7 +647,17 @@ function DishCarousel({
  * La foto llena todo el espacio de arriba (recortada, nunca estirada ni borrosa) y el panel
  * de abajo mide lo que mide su texto.
  */
-function DishSlide({ product: p, withBell, options }: { product: Product; withBell: boolean; options: OptionsData }) {
+function DishSlide({
+  product: p,
+  withBell,
+  options,
+  active,
+}: {
+  product: Product;
+  withBell: boolean;
+  options: OptionsData;
+  active: boolean;
+}) {
   const ingredients = ingredientList(p.ingredients);
   // Presas que quedan, sopa y segundo de hoy, y extras con su precio, en una línea por grupo
   const choices = groupsFor(p.id, options).map((g) => {
@@ -602,7 +680,7 @@ function DishSlide({ product: p, withBell, options }: { product: Product; withBe
               alt={p.name}
               loading="lazy"
               onLoad={() => setLoaded(true)}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-soft ${loaded ? "opacity-100" : "opacity-0"}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-soft ${loaded ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"}`}
             />
           </>
         ) : (
@@ -613,7 +691,7 @@ function DishSlide({ product: p, withBell, options }: { product: Product; withBe
         className={`relative -mt-8 flex max-h-[21rem] shrink-0 flex-col rounded-t-[2rem] bg-fronda px-6 pt-8 ring-1 ring-luz/10 ${withBell ? "pb-28" : "pb-8"}`}
       >
         <span className="absolute -top-6 right-6 rounded-2xl bg-miel px-4 py-2 font-serif-carta text-3xl tabular-nums text-fronda shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)]">
-          {money(p.price)}
+          <PriceRoll value={p.price} active={active} />
         </span>
         <h3 className="line-clamp-2 pr-24 font-serif-carta text-4xl leading-tight">{p.name}</h3>
         {choices.map((c) => (
@@ -631,6 +709,40 @@ function DishSlide({ product: p, withBell, options }: { product: Product; withBe
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * El precio gira como un contador cada vez que su plato aparece en pantalla: cada número
+ * es una tira del 0 al 9 que rueda hasta su cifra. Quien usa lector de pantalla oye el precio normal.
+ */
+function PriceRoll({ value, active }: { value: number | string; active: boolean }) {
+  const text = money(value);
+  let n = 0;
+  return (
+    <span className="precio-rueda inline-flex" data-active={active}>
+      <span className="sr-only">{text}</span>
+      {text.split("").map((ch, i) =>
+        /\d/.test(ch) ? (
+          <span
+            key={i}
+            aria-hidden
+            className="cifra"
+            style={{ "--d": Number(ch), "--i": n++ } as React.CSSProperties}
+          >
+            <span className="tira">
+              {"0123456789".split("").map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </span>
+          </span>
+        ) : (
+          <span key={i} aria-hidden>
+            {ch}
+          </span>
+        ),
+      )}
+    </span>
   );
 }
 
