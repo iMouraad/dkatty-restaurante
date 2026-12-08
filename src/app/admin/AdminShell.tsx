@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CashRegister, ChartLineUp, ForkKnife, QrCode, SignOut, Users } from "@phosphor-icons/react";
+import { CashRegister, ChartLineUp, FileText, ForkKnife, QrCode, SignOut, Users } from "@phosphor-icons/react";
 import { useStaff } from "@/lib/hooks";
 import { supabase } from "@/lib/supabase";
 import { Logo } from "@/components/Logo";
@@ -10,6 +10,7 @@ import { StaffLoading } from "@/components/staff";
 
 const TABS = [
   { href: "/admin", label: "Resumen", icon: ChartLineUp },
+  { href: "/admin/reportes", label: "Reportes", icon: FileText },
   { href: "/admin/cierres", label: "Cierres de caja", icon: CashRegister },
   { href: "/admin/productos", label: "Carta", icon: ForkKnife },
   { href: "/admin/mesas", label: "Mesas y QR", icon: QrCode },

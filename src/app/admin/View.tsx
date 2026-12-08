@@ -13,28 +13,37 @@ import { SalesChart } from "./SalesChart";
 export default function AdminResumen() {
   const [paid, setPaid] = useState<Order[] | null>(null);
   const [open, setOpen] = useState<Order[]>([]);
+  // Lo que salió de la caja hoy para pagar cosas (proveedor, compras, sueldos...)
+  const [spent, setSpent] = useState<{ amount: number }[]>([]);
   const { flash, show } = useFlash();
 
   const load = useCallback(async () => {
-    const [p, o] = await Promise.all([
+    const [p, o, m] = await Promise.all([
       supabase
         .from("orders")
         .select("id, total, payment_method, paid_at, status, order_items(product_name, quantity, subtotal)")
         .gte("paid_at", startOfToday().toISOString())
         .neq("status", "cancelado"),
       supabase.from("orders").select("id, table_id, total").is("paid_at", null).neq("status", "cancelado"),
+      supabase
+        .from("cash_movements")
+        .select("amount")
+        .eq("kind", "retiro")
+        .gte("created_at", startOfToday().toISOString()),
     ]);
     if (!p.error) setPaid(p.data as unknown as Order[]);
     if (!o.error) setOpen(o.data as unknown as Order[]);
+    if (!m.error) setSpent(m.data as { amount: number }[]);
   }, []);
 
-  useLiveRefresh(["orders"], load, true, 60000);
+  useLiveRefresh(["orders", "cash_movements"], load, true, 60000);
 
   if (!paid) return <Loading />;
 
   const total = paid.reduce((s, o) => s + Number(o.total), 0);
   const openTotal = open.reduce((s, o) => s + Number(o.total), 0);
   const openTables = new Set(open.map((o) => o.table_id)).size;
+  const gastos = spent.reduce((s, m) => s + Number(m.amount), 0);
 
   const byMethod = (Object.keys(PAYMENT_LABEL) as PaymentMethod[]).map((m) => ({
     m,
@@ -63,7 +72,7 @@ export default function AdminResumen() {
 
       <LunchToday show={show} />
 
-      <section aria-label="Hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Hoy" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Stat label="Vendido hoy" value={money(total)} strong />
         <Stat label="Pedidos cobrados" value={String(paid.length)} />
         <Stat label="Promedio por pedido" value={money(paid.length ? total / paid.length : 0)} />
@@ -71,6 +80,12 @@ export default function AdminResumen() {
           label="Por cobrar ahora"
           value={money(openTotal)}
           hint={`${openTables} ${openTables === 1 ? "mesa abierta" : "mesas abiertas"}`}
+        />
+        <Stat label="Gastos de hoy" value={money(gastos)} hint="Lo que se sacó de la caja para pagar" />
+        <Stat
+          label="Quedó hoy"
+          value={money(total - gastos)}
+          hint="Lo vendido menos los gastos"
         />
       </section>
 
