@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BowlSteam, Plus, X } from "@phosphor-icons/react";
 import { errorText, supabase } from "@/lib/supabase";
 import { money } from "@/lib/format";
 import { groupsFor, lunchOpen, useOptions, type OptionsData } from "@/lib/options";
-import { Sheet } from "./carta/Sheet";
 
 type Show = (text: string, kind?: "ok" | "error") => void;
 
@@ -95,18 +94,34 @@ function LunchForm({
   const [price, setPrice] = useState(() => priceOf(l.full_product));
   const [soupPrice, setSoupPrice] = useState(() => priceOf(l.soup_product));
   const [mainPrice, setMainPrice] = useState(() => priceOf(l.main_product));
+  // "Solo sopa" y "Solo segundo" se activan con un interruptor en vez de dejar un campo vacío
+  const [soupAlone, setSoupAlone] = useState(() => priceOf(l.soup_product) !== "");
+  const [mainAlone, setMainAlone] = useState(() => priceOf(l.main_product) !== "");
   const [saving, setSaving] = useState(false);
 
+  // Escape cierra, como cualquier ventana
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
+  const filled = (list: string[]) => list.map((x) => x.trim()).filter(Boolean);
 
   async function publish() {
     const p = num(price);
-    if (!soups.some((s) => s.trim())) return show("Escribe la sopa de hoy", "error");
-    if (!mains.some((s) => s.trim())) return show("Escribe el segundo de hoy", "error");
+    if (!filled(soups).length) return show("Escribe la sopa de hoy", "error");
+    if (!filled(mains).length) return show("Escribe el segundo de hoy", "error");
     if (p === null || !Number.isFinite(p) || p <= 0) return show("Pon el precio del almuerzo", "error");
-    const sp = num(soupPrice);
-    const mp = num(mainPrice);
-    if ((sp !== null && !Number.isFinite(sp)) || (mp !== null && !Number.isFinite(mp))) return show("Un precio suelto no es válido", "error");
+    const sp = soupAlone ? num(soupPrice) : null;
+    const mp = mainAlone ? num(mainPrice) : null;
+    if (soupAlone && (sp === null || !Number.isFinite(sp) || sp <= 0)) return show("Pon el precio de la sopa sola", "error");
+    if (mainAlone && (mp === null || !Number.isFinite(mp) || mp <= 0)) return show("Pon el precio del segundo solo", "error");
     setSaving(true);
     const { error } = await supabase.rpc("publish_lunch", {
       p_soups: soups,
@@ -127,42 +142,116 @@ function LunchForm({
     onDone("Almuerzo de hoy quitado");
   }
 
+  const date = new Date().toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long" });
+  const shownPrice = num(price);
+
   return (
-    <Sheet open onClose={onClose} title="Almuerzo de hoy">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-6" onClick={onClose}>
       <form
-        className="space-y-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="almuerzo-titulo"
+        onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
           void publish();
         }}
+        className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-deep text-white ring-1 ring-line sm:rounded-3xl"
       >
-        <DishList label="Sopa" items={soups} onChange={setSoups} addLabel="Otra sopa" placeholder="Ej: Caldo de bolas" />
-        <DishList label="Segundo" items={mains} onChange={setMains} addLabel="Otro segundo" placeholder="Ej: Seco de carne" />
-
-        <fieldset>
-          <legend className="title-3">Precios</legend>
-          <p className="caption-5 mt-1 text-white/60">Deja vacío el precio suelto si hoy no se vende solo la sopa o solo el segundo.</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <Price label="Almuerzo" value={price} onChange={setPrice} required />
-            <Price label="Solo sopa" value={soupPrice} onChange={setSoupPrice} />
-            <Price label="Solo segundo" value={mainPrice} onChange={setMainPrice} />
+        {/* Cabecera */}
+        <header className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-6">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-raised text-cream ring-1 ring-line">
+            <BowlSteam size={22} weight="duotone" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="almuerzo-titulo" className="heading-6">
+              {ready ? "Cambiar el almuerzo de hoy" : "Publicar el almuerzo de hoy"}
+            </h2>
+            <p className="caption-5 text-white/50 first-letter:uppercase">{date}</p>
           </div>
-        </fieldset>
-
-        <button type="submit" disabled={saving} className="btn-primary w-full">
-          {saving ? "Guardando…" : ready ? "Guardar cambios" : "Publicar almuerzo de hoy"}
-        </button>
-        {ready && (
           <button
             type="button"
-            onClick={() => void unpublish()}
-            className="mx-auto block min-h-11 rounded-lg px-3 text-sm text-red-300 hover:bg-red-500/10"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="focus-ring flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition duration-300 ease-soft hover:bg-raised hover:text-white"
           >
-            Quitar el almuerzo de hoy
+            <X size={20} weight="bold" aria-hidden />
           </button>
-        )}
+        </header>
+
+        {/* Contenido */}
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <DishList label="Sopa" items={soups} onChange={setSoups} addLabel="Agregar otra sopa" placeholder="Ej: Caldo de bolas" />
+            <DishList label="Segundo" items={mains} onChange={setMains} addLabel="Agregar otro segundo" placeholder="Ej: Seco de carne" />
+          </div>
+
+          <section aria-labelledby="almuerzo-precios" className="rounded-2xl bg-panel p-4 ring-1 ring-line">
+            <h3 id="almuerzo-precios" className="title-3">
+              Precios
+            </h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <Price label="Almuerzo completo" hint="Sopa y segundo" value={price} onChange={setPrice} required />
+              <Price
+                label="Solo la sopa"
+                value={soupPrice}
+                onChange={setSoupPrice}
+                enabled={soupAlone}
+                onToggle={setSoupAlone}
+              />
+              <Price
+                label="Solo el segundo"
+                value={mainPrice}
+                onChange={setMainPrice}
+                enabled={mainAlone}
+                onToggle={setMainAlone}
+              />
+            </div>
+          </section>
+
+          {/* Así lo verá el mesero y el cliente */}
+          <section aria-label="Vista previa" className="rounded-2xl border border-dashed border-line p-4">
+            <p className="caption-4 text-white/50">Así lo ven los meseros y la carta</p>
+            <div className="mt-2 flex items-start gap-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="body-6">
+                  <span className="text-white/50">Sopa: </span>
+                  {filled(soups).join(" o ") || <span className="text-white/30">sin escribir</span>}
+                </p>
+                <p className="body-6">
+                  <span className="text-white/50">Segundo: </span>
+                  {filled(mains).join(" o ") || <span className="text-white/30">sin escribir</span>}
+                </p>
+              </div>
+              <p className="heading-6 tabular-nums text-cream">
+                {shownPrice && Number.isFinite(shownPrice) && shownPrice > 0 ? money(shownPrice) : "$ —"}
+              </p>
+            </div>
+          </section>
+        </div>
+
+        {/* Pie fijo: la acción siempre a la vista */}
+        <footer className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+          {ready && (
+            <button
+              type="button"
+              onClick={() => void unpublish()}
+              className="focus-ring min-h-11 rounded-lg px-3 text-sm text-red-300 transition duration-300 ease-soft hover:bg-red-500/10"
+            >
+              Quitar el almuerzo
+            </button>
+          )}
+          <div className="ml-auto flex w-full gap-2 sm:w-auto">
+            <button type="button" onClick={onClose} className="btn-light flex-1 sm:flex-none">
+              Cancelar
+            </button>
+            <button type="submit" disabled={saving} className="btn-primary flex-[2] sm:flex-none">
+              {saving ? "Guardando…" : ready ? "Guardar cambios" : "Publicar almuerzo"}
+            </button>
+          </div>
+        </footer>
       </form>
-    </Sheet>
+    </div>
   );
 }
 
@@ -180,9 +269,15 @@ function DishList({
   placeholder: string;
 }) {
   return (
-    <fieldset>
-      <legend className="title-3">{label}</legend>
-      <div className="mt-2 space-y-2">
+    <fieldset className="rounded-2xl bg-panel p-4 ring-1 ring-line">
+      <legend className="sr-only">{label}</legend>
+      <p className="title-3" aria-hidden>
+        {label}
+      </p>
+      <p className="caption-5 mt-0.5 text-white/50">
+        {items.length > 1 ? "El cliente elige una" : "Si hay más de una, agrégala abajo"}
+      </p>
+      <div className="mt-3 space-y-2">
         {items.map((v, i) => (
           <div key={i} className="flex gap-2">
             <input
@@ -200,7 +295,7 @@ function DishList({
                 type="button"
                 aria-label={`Quitar ${v || `${label.toLowerCase()} ${i + 1}`}`}
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-white/60 hover:bg-red-500/10 hover:text-red-300"
+                className="focus-ring flex min-h-11 min-w-11 items-center justify-center rounded-xl text-white/60 transition duration-300 ease-soft hover:bg-red-500/10 hover:text-red-300"
               >
                 <X size={16} weight="bold" aria-hidden />
               </button>
@@ -212,7 +307,7 @@ function DishList({
         <button
           type="button"
           onClick={() => onChange([...items, ""])}
-          className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-cream hover:bg-raised"
+          className="focus-ring mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-cream transition duration-300 ease-soft hover:bg-raised"
         >
           <Plus size={16} weight="bold" aria-hidden />
           {addLabel}
@@ -222,22 +317,61 @@ function DishList({
   );
 }
 
-function Price({ label, value, onChange, required }: { label: string; value: string; onChange: (v: string) => void; required?: boolean }) {
+function Price({
+  label,
+  hint,
+  value,
+  onChange,
+  required,
+  enabled = true,
+  onToggle,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+  enabled?: boolean;
+  onToggle?: (on: boolean) => void;
+}) {
   return (
-    <label className="caption-4 block text-white/70">
-      {label}
-      <span className="relative mt-1 block">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/60">$</span>
-        <input
-          className="input pl-6 tabular-nums"
-          inputMode="decimal"
-          aria-label={`Precio ${label.toLowerCase()}`}
-          required={required}
-          placeholder={required ? "0.00" : "No"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </span>
-    </label>
+    <div>
+      <div className="flex min-h-7 items-center justify-between gap-2">
+        <span className="caption-1 text-white/80">{label}</span>
+        {onToggle && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-label={`Se vende ${label.toLowerCase()}`}
+            onClick={() => onToggle(!enabled)}
+            className={`focus-ring relative h-6 w-10 shrink-0 rounded-full transition duration-300 ease-soft ${enabled ? "bg-brand-500" : "bg-raised ring-1 ring-line"}`}
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-300 ease-soft ${enabled ? "translate-x-4" : ""}`}
+            />
+          </button>
+        )}
+      </div>
+      {enabled ? (
+        <span className="relative mt-1 block">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/60">$</span>
+          <input
+            className="input pl-6 tabular-nums"
+            inputMode="decimal"
+            aria-label={`Precio ${label.toLowerCase()}`}
+            required={required}
+            placeholder="0.00"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </span>
+      ) : (
+        <p className="caption-5 mt-1 flex min-h-11 items-center rounded-xl border border-dashed border-line px-3 text-white/40">
+          No se vende suelto hoy
+        </p>
+      )}
+      {hint && enabled && <p className="caption-5 mt-1 text-white/40">{hint}</p>}
+    </div>
   );
 }
